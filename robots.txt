@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /scripts/
+Disallow: /.claude/
+
+Sitemap: https://www.namesforindianbaby.com/sitemap.xml

@@ -1,0 +1,12 @@
+{
+  "name": "aarambh-names",
+  "private": true,
+  "description": "Aarambh Names (namesforindianbaby.com): Indian baby names with meaning, rashi, nakshatra and numerology.",
+  "scripts": {
+    "build:seo": "node scripts/build-seo.mjs",
+    "preview": "node scripts/preview.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
