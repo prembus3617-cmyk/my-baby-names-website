@@ -224,6 +224,10 @@
         .alpha-btn:hover { border-color: var(--terracotta); color: var(--terracotta-deep); }
         .alpha-btn.is-active { background: var(--terracotta); border-color: var(--terracotta); color: #fff; }
         .alpha-btn.alpha-all { grid-column: span 2; }
+        .astro-syl { display: inline-flex; align-items: center; min-height: 32px; padding: 0 .7rem; border-radius: .6rem; background: #fff; border: 1px solid #C3BFE8; color: #362C72; font-weight: 700; font-size: .8125rem; }
+        button.astro-syl:hover { border-color: #43378C; }
+        .astro-syl.is-active { background: #43378C; border-color: #43378C; color: #fff; }
+        .astro-syl.is-static { color: #8A8296; border-style: dashed; }
         .alpha-btn:disabled { opacity: .35; cursor: not-allowed; border-color: var(--line, #E7DCCB); color: inherit; }
         .field-select {
             width: 100%; min-height: 44px; padding: .6rem 2.25rem .6rem .9rem; border-radius: .9rem;
@@ -627,6 +631,7 @@
                     </div>
 
                     <!-- Names Grid -->
+                    <div id="astro-hint" class="hidden rounded-2xl bg-royal-50/70 border border-royal-100 p-3.5"></div>
                     <div id="names-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
                         <!-- Dynamically rendered cards -->
                     </div>
@@ -1402,8 +1407,9 @@
                 sel.value = prev;
                 if (sel.value !== prev) sel.value = 'all';
             };
-            fill('filter-rashi', 'Any rashi', RASHIS.map(r => [r.key, `${r.key} · ${r.en} (${tally.rashi[r.key] || 0})`]));
+            fill('filter-rashi', 'Any rashi', RASHIS.map(r => [r.key, `${r.sym} ${r.key} · ${r.en} (${tally.rashi[r.key] || 0})`]));
             fill('filter-nakshatra', 'Any nakshatra', NAKSHATRAS.map(([n]) => [n, `${n} (${tally.nak[n] || 0})`]));
+            nakTally = tally.nak; nakOptionsFor = null; syncNakshatraOptions();
             fill('filter-numerology', 'Any number', Object.keys(NUMEROLOGY).map(n => [n, `${n} · ${NUMEROLOGY[n].planet} (${tally.num[n] || 0})`]));
             fill('filter-religion', 'All cultures', RELIGIONS.map(r => [r, `${r} (${tally.rel[r] || 0})`]));
             fill('filter-region', 'All regions', REGIONS.map(r => [r, `${r} (${tally.reg[r] || 0})`]));
@@ -1466,6 +1472,38 @@
                 chip.disabled = empty;
                 chip.classList.toggle('hidden', empty);
             });
+        }
+
+        // Nakshatra dropdown only lists the stars of the chosen rashi; a star outside it is cleared
+        let nakTally = {}, nakOptionsFor = null;
+        function syncNakshatraOptions() {
+            const rashiSel = document.getElementById('filter-rashi'), sel = document.getElementById('filter-nakshatra');
+            if (!rashiSel || !sel) return;
+            const rashi = rashiSel.value || 'all';
+            if (rashi === nakOptionsFor) return;
+            nakOptionsFor = rashi;
+            const list = rashi === 'all' ? NAKSHATRAS.map(([n]) => n) : nakshatrasInRashi(rashi);
+            const prev = sel.value || 'all';
+            sel.innerHTML = `<option value="all">${rashi === 'all' ? 'Any nakshatra' : 'Any in ' + escapeHtml(rashi)}</option>` +
+                list.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)} (${nakTally[n] || 0})</option>`).join('');
+            sel.value = list.includes(prev) ? prev : 'all';
+        }
+
+        // "Names traditionally start with …" strip for the chosen rashi / nakshatra
+        function renderAstroHint(rashiF, nakF, syl) {
+            const box = document.getElementById('astro-hint');
+            if (!box) return;
+            if (rashiF === 'all' && nakF === 'all') { box.classList.add('hidden'); box.innerHTML = ''; return; }
+            const sylls = nakF !== 'all' ? padaSyllables(n => n === nakF) : padaSyllables((n, r) => r === rashiF);
+            const label = nakF !== 'all'
+                ? `<i class="fa-solid fa-star text-amber-500 text-xs"></i> <strong>${escapeHtml(nakF)}</strong> nakshatra`
+                : `<span class="text-base leading-none">${RASHI_SYM[rashiF] || ''}</span> <strong>${escapeHtml(rashiF)}</strong> rashi · ${escapeHtml(RASHI_EN[rashiF] || '')}`;
+            box.innerHTML = `<p class="text-sm text-royal-900 mb-2">${label}: names traditionally start with</p><div class="flex flex-wrap gap-1.5">` +
+                sylls.map(s => s.key
+                    ? `<button type="button" onclick="setSyllable('${s.key.charAt(0).toUpperCase() + s.key.slice(1)}')" class="astro-syl${syl === s.key ? ' is-active' : ''}" aria-pressed="${syl === s.key}">${escapeHtml(s.display)}</button>`
+                    : `<span class="astro-syl is-static" title="Retroflex sound, rarely spelled differently in English">${escapeHtml(s.display)}</span>`).join('') +
+                `</div><p class="mt-2 text-[11px] text-stone-500">Tap a syllable to see names that start with it.</p>`;
+            box.classList.remove('hidden');
         }
 
         function filterByAlphabet(letter) {
@@ -1589,7 +1627,7 @@
                     </div>
                     <p class="mt-3 text-[0.9375rem] text-stone-700 leading-relaxed line-clamp-2">${escapeHtml(item.meaning)}</p>
                     ${p.rashi ? `<p class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-600">
-                        <span class="inline-flex items-center gap-1"><i class="fa-solid fa-moon text-royal-500 text-[10px]"></i><span class="font-semibold text-stone-800">${escapeHtml(p.rashi)}</span> rashi</span>
+                        <span class="inline-flex items-center gap-1"><span class="text-royal-500" aria-hidden="true">${RASHI_SYM[p.rashi] || ''}</span><span class="font-semibold text-stone-800">${escapeHtml(p.rashi)}</span> rashi</span>
                         <span class="inline-flex items-center gap-1"><i class="fa-solid fa-star text-amber-500 text-[10px]"></i>${escapeHtml(p.nakshatra)}</span>
                         <span class="inline-flex items-center gap-1"><i class="fa-solid fa-hashtag text-orange-500 text-[10px]"></i>${escapeHtml(p.numerology)}</span>
                     </p>` : ''}
@@ -1746,11 +1784,14 @@
             document.querySelectorAll('.syl-chip').forEach(c => c.classList.toggle('is-active', c.dataset.syl.toLowerCase() === syl));
 
             refreshStartOptions();
+            syncNakshatraOptions();
+            const nakNow = fv('filter-nakshatra');
+            renderAstroHint(rashiF, nakNow, syl);
             let filtered = indianBabyNames.filter(item => {
                 if (sharedNames && !sharedNames.has(seoSlug(item.name))) return false;
                 const p = getProfile(item);
                 if (rashiF !== 'all' && p.rashi !== rashiF) return false;
-                if (nakF !== 'all' && p.nakshatra !== nakF) return false;
+                if (nakNow !== 'all' && p.nakshatra !== nakNow) return false;
                 if (numF !== 'all' && String(p.numerology) !== numF) return false;
                 if (relF !== 'all' && !p.religions.includes(relF)) return false;
                 if (regF !== 'all' && !p.regions.includes(regF)) return false;
@@ -2618,8 +2659,12 @@
             const p = getProfile(item);
             const num = NUMEROLOGY[p.numerology];
 
-            document.getElementById('modal-fact-rashi').innerText = p.rashi ? `${p.rashi} · ${p.rashiEn}` : '—';
-            document.getElementById('modal-fact-nakshatra').innerText = p.nakshatra || '—';
+            const rashiTile = document.getElementById('modal-fact-rashi');
+            rashiTile.innerText = p.rashi ? `${RASHI_SYM[p.rashi] || ''} ${p.rashi} · ${p.rashiEn}`.trim() : '—';
+            rashiTile.title = rashiTile.innerText;
+            const nakTile = document.getElementById('modal-fact-nakshatra');
+            nakTile.innerText = p.nakshatra ? `${p.nakshatra}${p.pada ? ' · Pada ' + p.pada : ''}` : '—';
+            nakTile.title = nakTile.innerText;
             document.getElementById('modal-fact-number').innerText = p.numerology ? `${p.numerology} · ${num.planet.split(' ')[0]}` : '—';
             document.getElementById('modal-etymology').innerText = buildEtymology(item, p);
 

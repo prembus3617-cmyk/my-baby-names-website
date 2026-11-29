@@ -7,13 +7,15 @@
 // religions, regions, etymology). Missing values are calculated here, so
 // existing records and saved custom names never break.
 // =====================================================================
+// sym: zodiac glyph + U+FE0E so phones show it as text, not an emoji
 const RASHIS = [
-    { key: 'Mesh', en: 'Aries' }, { key: 'Vrishabh', en: 'Taurus' }, { key: 'Mithun', en: 'Gemini' },
-    { key: 'Kark', en: 'Cancer' }, { key: 'Simha', en: 'Leo' }, { key: 'Kanya', en: 'Virgo' },
-    { key: 'Tula', en: 'Libra' }, { key: 'Vrishchik', en: 'Scorpio' }, { key: 'Dhanu', en: 'Sagittarius' },
-    { key: 'Makar', en: 'Capricorn' }, { key: 'Kumbh', en: 'Aquarius' }, { key: 'Meen', en: 'Pisces' }
+    { key: 'Mesh', en: 'Aries', sym: '\u2648\uFE0E' }, { key: 'Vrishabh', en: 'Taurus', sym: '\u2649\uFE0E' }, { key: 'Mithun', en: 'Gemini', sym: '\u264A\uFE0E' },
+    { key: 'Kark', en: 'Cancer', sym: '\u264B\uFE0E' }, { key: 'Simha', en: 'Leo', sym: '\u264C\uFE0E' }, { key: 'Kanya', en: 'Virgo', sym: '\u264D\uFE0E' },
+    { key: 'Tula', en: 'Libra', sym: '\u264E\uFE0E' }, { key: 'Vrishchik', en: 'Scorpio', sym: '\u264F\uFE0E' }, { key: 'Dhanu', en: 'Sagittarius', sym: '\u2650\uFE0E' },
+    { key: 'Makar', en: 'Capricorn', sym: '\u2651\uFE0E' }, { key: 'Kumbh', en: 'Aquarius', sym: '\u2652\uFE0E' }, { key: 'Meen', en: 'Pisces', sym: '\u2653\uFE0E' }
 ];
 const RASHI_EN = Object.fromEntries(RASHIS.map(r => [r.key, r.en]));
+const RASHI_SYM = Object.fromEntries(RASHIS.map(r => [r.key, r.sym]));
 
 // Traditional naming chart (Avakahada chakra): 27 nakshatras × 4 padas.
 // Each pada: [display syllable, rashi, romanised lookup keys]. Retroflex-only
@@ -172,6 +174,17 @@ function getProfile(item) {
 }
 function safeDerive(fn, item) {
     try { return fn(item); } catch (e) { return ['Pan-Indian']; }
+}
+
+// Starting syllables as { display, key } (key is null for retroflex sounds with no common English spelling)
+function padaSyllables(filterFn) {
+    const out = [];
+    NAKSHATRAS.forEach(([nak, padas]) => padas.forEach(([display, r, keys]) => { if (filterFn(nak, r)) out.push({ display, key: keys[0] || null }); }));
+    return out;
+}
+// Nakshatras with at least one pada in the rashi (2 or 3 per rashi)
+function nakshatrasInRashi(rashi) {
+    return NAKSHATRAS.filter(([, padas]) => padas.some(([, r]) => r === rashi)).map(([n]) => n);
 }
 
 function rashiSyllables(rashi) {
