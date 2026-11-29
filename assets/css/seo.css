@@ -147,3 +147,10 @@ a:hover { color: var(--terracotta); }
 .ads-preview .ad-slot::after { content: 'Ad slot · ' attr(data-slot); position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--muted-2); }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+/* About / Contact / Privacy / Disclaimer pages */
+.info-page { max-width: 46rem; }
+.info-page h1 { font-size: clamp(2rem, 5vw, 2.8rem); margin: .5rem 0 1.25rem; }
+.info-page .section-title { font-size: 1.35rem; margin: 2rem 0 .6rem; }
+.info-page ul.prose { padding-left: 1.25rem; }
+.info-page ul.prose li { margin: .35rem 0; }

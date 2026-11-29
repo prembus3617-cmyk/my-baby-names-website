@@ -39,6 +39,8 @@ const GENDERS = ['Boy', 'Girl', 'Unisex'];
 const dataMtime = fs.statSync(path.join(ROOT, 'assets', 'js', 'names-data.js')).mtime;
 const LASTMOD = dataMtime.toISOString().slice(0, 10);
 const YEAR = new Date().getFullYear();
+// Shown on the Contact, Privacy and Disclaimer pages. Set your real inbox here (or CONTACT_EMAIL=... when building).
+const CONTACT_EMAIL = process.env.CONTACT_EMAIL || 'hello@namesforindianbaby.com';
 
 const names = [...A.names].sort((a, b) => (a.rank || 50) - (b.rank || 50) || a.name.localeCompare(b.name));
 const profile = new Map(names.map(n => [n.id, A.getProfile(n)]));
@@ -135,7 +137,7 @@ for (const f of combos) {
 const pagePath = f => { const p = A.categoryPath({ ...emptyF(), ...f }); return p && byPath.has(p) ? p : null; };
 
 // ---------------------------------------------------------------- shared page chrome
-function head({ title, description, canonical, ld = [] }) {
+function head({ title, description, canonical, ld = [], robots = 'index, follow, max-image-preview:large' }) {
     return `<!DOCTYPE html>
 <html lang="en-IN">
 <head>
@@ -144,7 +146,9 @@ function head({ title, description, canonical, ld = [] }) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${esc(canonical)}">
-<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="robots" content="${robots}">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <meta name="theme-color" content="#C2501F">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(BRAND)}">
@@ -152,7 +156,11 @@ function head({ title, description, canonical, ld = [] }) {
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${esc(canonical)}">
 <meta property="og:locale" content="en_IN">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="${SITE}/assets/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Aarambh Names: Indian baby names with meaning, rashi and nakshatra">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
@@ -256,6 +264,7 @@ ${directoryStatic()}
 <footer class="site-footer"><div class="bar"></div><div class="wrap">
 <p><strong style="color:#fff;font-family:var(--serif);font-size:1.1rem">Aarambh Names</strong>: meaningful Indian baby names from every corner of India.</p>
 <p><a href="/">Open the name finder</a> · <a href="/baby-names/">All baby name lists</a> · <a href="/sitemap.xml">Sitemap</a></p>
+<p><a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy-policy/">Privacy Policy</a> · <a href="/disclaimer/">Disclaimer</a></p>
 <p style="color:#8F7E66">&copy; ${YEAR} Aarambh Names. Rashi and nakshatra follow the traditional first-syllable naming chart; numerology uses the Chaldean system.</p>
 </div></footer>
 ${extraScript}
@@ -462,6 +471,114 @@ ${groups.filter(([, l]) => l.length).map(([t, l]) => `<section class="section"><
 ` + foot();
 }
 
+// ---------------------------------------------------------------- trust & legal pages
+// About, Contact, Privacy Policy and Disclaimer: needed for user trust and for Google AdSense approval.
+// Review the wording before going live; it describes how the site works today (no accounts, shortlist kept in the browser).
+const UPDATED = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+const mail = `<a href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a>`;
+
+const INFO_PAGES = [
+    {
+        path: '/about/', h1: `About ${BRAND}`,
+        title: `About Us | ${BRAND}`,
+        description: `${BRAND} helps Indian parents find meaningful baby names with meaning, origin, pronunciation, rashi, nakshatra and numerology.`,
+        body: `
+<p class="prose">${BRAND} (namesforindianbaby.com) is a free baby name finder for Indian families. We bring together ${names.length} carefully chosen names from across India's languages, regions and faiths, each with its meaning, origin, pronunciation, rashi, nakshatra and numerology.</p>
+<h2 class="section-title">What you can do here</h2>
+<ul class="prose">
+<li>Search and filter names by gender, first letter, rashi, nakshatra, starting syllable, numerology, religion and region.</li>
+<li>Hear how a name is pronounced and read where it comes from.</li>
+<li>Save favourites to a shortlist and share it with family on WhatsApp.</li>
+<li>Use tools like BabyName Match and the Parent Name Blender to decide together.</li>
+</ul>
+<h2 class="section-title">How we prepare our name information</h2>
+<p class="prose">Meanings and origins are compiled from traditional and published sources and reviewed before they are added. Rashi and nakshatra are worked out from a name's first syllable using the traditional naming chart, and numerology uses the Chaldean system. Names can carry different meanings in different families and regions, so if you spot something that looks wrong, please <a href="/contact/">tell us</a>.</p>
+<h2 class="section-title">Free to use</h2>
+<p class="prose">${BRAND} is free and needs no account. Your shortlist stays on your own device. Read our <a href="/privacy-policy/">Privacy Policy</a> and <a href="/disclaimer/">Disclaimer</a> for details.</p>`
+    },
+    {
+        path: '/contact/', h1: 'Contact us',
+        title: `Contact Us | ${BRAND}`,
+        description: `Get in touch with ${BRAND}: suggest a name, report a wrong meaning, or ask a question.`,
+        body: `
+<p class="prose">We'd love to hear from you. Email us at ${mail} and we'll reply as soon as we can, usually within a few working days.</p>
+<h2 class="section-title">Good reasons to write</h2>
+<ul class="prose">
+<li><strong>Suggest a name</strong> you'd like to see on the site, with its meaning and origin if you know them.</li>
+<li><strong>Report a correction:</strong> a meaning, pronunciation, rashi or spelling that looks wrong. Please include the page link.</li>
+<li><strong>Privacy requests</strong> or questions about how the site works.</li>
+<li><strong>Partnerships and advertising</strong> enquiries.</li>
+</ul>
+<p><a class="btn btn-primary" href="mailto:${esc(CONTACT_EMAIL)}?subject=${encodeURIComponent(`Message for ${BRAND}`)}">Email us</a></p>`
+    },
+    {
+        path: '/privacy-policy/', h1: 'Privacy Policy',
+        title: `Privacy Policy | ${BRAND}`,
+        description: `How ${BRAND} handles your information: no accounts, your shortlist stays on your device, and how third-party services and ads work.`,
+        body: `
+<p class="prose"><em>Last updated: ${esc(UPDATED)}</em></p>
+<p class="prose">This policy explains what information ${BRAND} (namesforindianbaby.com, "we") handles when you use the site, and the choices you have.</p>
+<h2 class="section-title">Information we do not collect</h2>
+<p class="prose">You don't need an account to use ${BRAND}. We don't ask for your name, email address, phone number or your baby's birth details, and we don't sell personal information.</p>
+<h2 class="section-title">Information stored on your device</h2>
+<p class="prose">To remember your choices, the site saves a few items in your browser's local storage: your shortlist, names you add yourself, BabyName Match results, the initials you enter for the family monogram and any birth nakshatra you select. This information stays on your device. It is not sent to us, and you can remove it at any time by clearing your browser's site data.</p>
+<h2 class="section-title">Sharing</h2>
+<p class="prose">When you share a name or shortlist, the site creates a link or message and hands it to the app you choose, such as WhatsApp. What happens next is covered by that app's own privacy policy.</p>
+<h2 class="section-title">Third-party services</h2>
+<p class="prose">To load quickly and look right, pages use fonts, icons and styles from outside providers (Google Fonts, cdnjs and the Tailwind CSS CDN). The site is hosted on Vercel. Like any website, these services receive standard technical information such as your IP address and browser type when your browser requests files from them. Pronunciation uses your browser's built-in speech feature.</p>
+<h2 class="section-title">Advertising and cookies</h2>
+<p class="prose">We may show ads to keep the site free. Ads are provided by third-party vendors, including Google. Google and its partners use cookies to serve ads based on your visits to this and other websites. You can opt out of personalised advertising at <a href="https://www.google.com/settings/ads" rel="nofollow noopener" target="_blank">Google Ads Settings</a>, and learn more at <a href="https://policies.google.com/technologies/ads" rel="nofollow noopener" target="_blank">How Google uses information from sites that use its services</a>. You can also block or delete cookies in your browser settings.</p>
+<h2 class="section-title">Children</h2>
+<p class="prose">${BRAND} is made for parents and families. It is not directed at children, and we do not knowingly collect information from children.</p>
+<h2 class="section-title">Changes to this policy</h2>
+<p class="prose">If we change how the site handles information, we'll update this page and the date at the top.</p>
+<h2 class="section-title">Contact</h2>
+<p class="prose">Questions about privacy? Email ${mail}.</p>`
+    },
+    {
+        path: '/disclaimer/', h1: 'Disclaimer',
+        title: `Disclaimer | ${BRAND}`,
+        description: `Important information about the name meanings, rashi, nakshatra, numerology and tools on ${BRAND}.`,
+        body: `
+<p class="prose"><em>Last updated: ${esc(UPDATED)}</em></p>
+<p class="prose">The information on ${BRAND} is provided for general and cultural information only. We work hard to keep it accurate, but we make no guarantees about its completeness or accuracy, and you use it at your own discretion.</p>
+<h2 class="section-title">Name meanings and origins</h2>
+<p class="prose">Meanings and origins are compiled from traditional and published sources. A name can have different meanings, spellings and pronunciations in different languages, regions and families.</p>
+<h2 class="section-title">Rashi, nakshatra and numerology</h2>
+<p class="prose">Rashi and nakshatra are worked out from the first syllable of a name using the traditional naming chart, and numerology uses the Chaldean system. This is not a personal horoscope or astrological consultation. For naming ceremonies and religious guidance, please consult your family priest or a qualified astrologer.</p>
+<h2 class="section-title">Tools</h2>
+<p class="prose">Results from the AI Contextual Generator, Parent Name Blender and BabyName Match are suggestions for inspiration. The Domain &amp; Social Check is an estimate only, not a live availability check: always confirm with the domain registrar or social platform before relying on it.</p>
+<h2 class="section-title">External links and ads</h2>
+<p class="prose">The site may link to other websites and show ads from third parties. We are not responsible for the content, products or policies of those sites.</p>
+<h2 class="section-title">Corrections</h2>
+<p class="prose">If you find an error, email ${mail} and we'll review it.</p>`
+    }
+];
+
+function infoPage(pg) {
+    const bc = breadcrumbs([{ name: 'Home', path: '/' }, { name: pg.h1, path: pg.path }]);
+    return head({ title: pg.title, description: pg.description, canonical: abs(pg.path),
+        ld: [bc.ld, { '@context': 'https://schema.org', '@type': pg.path === '/about/' ? 'AboutPage' : pg.path === '/contact/' ? 'ContactPage' : 'WebPage', name: pg.h1, url: abs(pg.path), description: pg.description }] }) + `
+${bc.html}
+<article class="section info-page">
+<h1>${esc(pg.h1)}</h1>
+${pg.body}
+</article>
+` + foot();
+}
+
+// 404 page: Vercel serves /404.html automatically for unknown URLs. Kept out of search results with noindex.
+function notFoundPage() {
+    return head({ title: `Page not found | ${BRAND}`, description: 'This page could not be found.', canonical: abs('/404.html'), robots: 'noindex, follow' }) + `
+<section class="hero" style="text-align:center">
+<span class="eyebrow">Error 404</span>
+<h1>We couldn't find that page</h1>
+<p class="lede" style="margin-left:auto;margin-right:auto">The link may be old or mistyped. Try the name finder, or browse our name lists below.</p>
+<div class="hero-actions" style="justify-content:center"><a class="btn btn-primary" href="/">Open the name finder</a><a class="btn btn-ghost" href="/baby-names/">All baby name lists</a></div>
+</section>
+` + foot();
+}
+
 // ---------------------------------------------------------------- write everything
 function safeRemove(rel) {
     const target = path.resolve(ROOT, rel);
@@ -480,8 +597,10 @@ safeRemove('name');
 names.forEach(n => write(path.join(A.namePath(n), 'index.html'), namePage(n)));
 pages.forEach(pg => write(path.join(pg.path, 'index.html'), categoryPage(pg)));
 write('baby-names/index.html', hubPage());
+INFO_PAGES.forEach(pg => write(path.join(pg.path, 'index.html'), infoPage(pg)));
+write('404.html', notFoundPage());
 
-const urls = ['/', '/baby-names/', ...pages.map(p => p.path), ...names.map(n => A.namePath(n))];
+const urls = ['/', '/baby-names/', ...pages.map(p => p.path), ...names.map(n => A.namePath(n)), ...INFO_PAGES.map(p => p.path)];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url><loc>${esc(abs(u))}</loc><lastmod>${LASTMOD}</lastmod></url>`).join('\n')}
@@ -507,4 +626,5 @@ const count = f => pages.filter(f).length;
 console.log(`Site: ${SITE}`);
 console.log(`Name pages:        ${names.length}`);
 console.log(`Collection pages:  ${pages.length} (gender ${count(p => dims(p.f) === 1 && p.f.gender)}, letter ${count(p => p.f.letter)}, culture ${count(p => p.f.religion && !p.f.letter)}, region ${count(p => p.f.region && !p.f.letter)}, style ${count(p => p.f.vibe && !p.f.letter)}, rashi ${count(p => p.f.rashi)}, nakshatra ${count(p => p.f.nakshatra)})`);
+console.log(`Info pages:        ${INFO_PAGES.length} + 404.html (contact email: ${CONTACT_EMAIL})`);
 console.log(`Sitemap URLs:      ${urls.length}`);

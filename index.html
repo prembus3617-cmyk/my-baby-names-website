@@ -14,7 +14,13 @@
     <meta property="og:description" id="og-description" content="Find meaningful Indian baby names by rashi, nakshatra, syllable, religion and region. Shortlist and share on WhatsApp.">
     <meta property="og:url" id="og-url" content="https://www.namesforindianbaby.com/">
     <meta property="og:locale" content="en_IN">
-    <meta name="twitter:card" content="summary">
+    <meta property="og:image" content="https://www.namesforindianbaby.com/assets/img/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Aarambh Names: Indian baby names with meaning, rashi and nakshatra">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <script type="application/ld+json">
@@ -56,14 +62,6 @@
     </script>
     <!-- Ad config + loader (sets html.ads-on / html.ads-preview before paint) -->
     <script src="assets/js/ads.js"></script>
-    <!-- Supabase JS client -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script>
-        // Initialize Supabase Connection
-        const SUPABASE_URL = 'https://upylgvhzaxtcrghmftgm.supabase.co';
-        const SUPABASE_ANON_KEY = 'YOUR_ACTUAL_PUBLISHABLE_KEY_HERE';
-        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    </script>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
@@ -1340,7 +1338,15 @@
             </div>
         </div>
         <div class="border-t border-stone-800">
-            <p class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 text-xs text-stone-500">&copy; 2026 Aarambh Names Inc. All rights reserved.</p>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-stone-500">
+                <p>&copy; 2026 Aarambh Names Inc. All rights reserved.</p>
+                <nav aria-label="About and legal" class="flex flex-wrap gap-x-5 gap-y-2">
+                    <a href="/about/" class="hover:text-white transition-colors">About</a>
+                    <a href="/contact/" class="hover:text-white transition-colors">Contact</a>
+                    <a href="/privacy-policy/" class="hover:text-white transition-colors">Privacy Policy</a>
+                    <a href="/disclaimer/" class="hover:text-white transition-colors">Disclaimer</a>
+                </nav>
+            </div>
         </div>
     </footer>
 
@@ -1581,20 +1587,56 @@
                 </article>`;
         }
 
-        // Helper: Generate Meaning-Based Logo HTML
-        function getNameLogo(item) {
-            const m = (item.meaning + " " + item.vibe).toLowerCase();
-            if (m.includes('dawn') || m.includes('ray') || m.includes('sun') || m.includes('light') || m.includes('lamp') || m.includes('radiance') || m.includes('divine light')) {
-                return '<i class="fa-solid fa-sun text-amber-500"></i>';
-            } else if (m.includes('ocean') || m.includes('earth') || m.includes('sea') || m.includes('water') || m.includes('fragrant') || m.includes('flower') || m.includes('lotus')) {
-                return '<i class="fa-solid fa-water text-sky-600"></i>';
-            } else if (m.includes('royal') || m.includes('warrior') || m.includes('king') || m.includes('courage') || m.includes('gem') || m.includes('spear')) {
-                return '<i class="fa-solid fa-shield-halved text-rose-600"></i>';
-            } else if (m.includes('peace') || m.includes('divine') || m.includes('veda') || m.includes('om') || m.includes('musical') || m.includes('enlightened') || m.includes('god')) {
-                return '<i class="fa-solid fa-om text-orange-600"></i>';
-            } else {
-                return '<i class="fa-solid fa-feather text-emerald-600"></i>';
+        // Helper: Generate Meaning-Based Logo HTML.
+        // Uses the hand-picked `symbol` from names-data.js; for names added by users it picks one from the meaning.
+        const SYMBOL_COLORS = {
+            sun: 'text-amber-500', 'cloud-sun': 'text-amber-500', lightbulb: 'text-amber-500', bolt: 'text-amber-500', fire: 'text-orange-600',
+            moon: 'text-indigo-500', star: 'text-amber-400', meteor: 'text-indigo-500',
+            water: 'text-sky-600', droplet: 'text-sky-500', fish: 'text-sky-600', 'cloud-rain': 'text-sky-600', cloud: 'text-sky-500', wind: 'text-sky-500', snowflake: 'text-cyan-500',
+            spa: 'text-pink-500', leaf: 'text-emerald-600', seedling: 'text-emerald-600', tree: 'text-emerald-700', mountain: 'text-stone-600', 'earth-asia': 'text-teal-600',
+            paw: 'text-orange-600', cow: 'text-amber-700', dove: 'text-sky-500',
+            crown: 'text-amber-600', gem: 'text-fuchsia-600', coins: 'text-amber-600', 'shield-halved': 'text-rose-600', trophy: 'text-amber-500', medal: 'text-amber-600', award: 'text-amber-600',
+            om: 'text-orange-600', 'hands-praying': 'text-orange-600', khanda: 'text-orange-600', hand: 'text-orange-600', dharmachakra: 'text-amber-600', 'book-quran': 'text-emerald-700',
+            'book-open': 'text-royal-600', 'pen-nib': 'text-royal-600', 'feather-pointed': 'text-royal-600', brain: 'text-royal-600', 'magnifying-glass': 'text-royal-600', compass: 'text-teal-600', eye: 'text-teal-600',
+            heart: 'text-rose-500', handshake: 'text-rose-500', gift: 'text-rose-500', 'face-smile': 'text-amber-500', baby: 'text-pink-500', person: 'text-stone-600',
+            music: 'text-violet-600', bell: 'text-amber-600', 'wand-magic-sparkles': 'text-violet-600', infinity: 'text-royal-600', 'shoe-prints': 'text-orange-600', feather: 'text-emerald-600'
+        };
+        // Checked in order; first match wins. Whole words only, so "complete" no longer matches "om".
+        const SYMBOL_RULES = [
+            ['moon', /\b(moon|moonlight|chandra|night)\b/], ['star', /\b(star|stars|constellation|celestial|nakshatra)\b/],
+            ['sun', /\b(sun|sunrise|sunbeam|dawn|morning|rays?)\b/], ['fire', /\b(fire|flame|agni)\b/],
+            ['lightbulb', /\b(lamp|light|bright|brilliant|radiant|radiance|shining|luminous|sparkling)\b/],
+            ['spa', /\b(lotus|lily|flower|flowers|blossom|rose|jasmine|fragrance|fragrant)\b/],
+            ['water', /\b(ocean|sea|river|water|wave|waves|ganga)\b/], ['droplet', /\b(dew|drop|rain)\b/],
+            ['cloud', /\b(sky|cloud|clouds|heaven|heavenly)\b/], ['wind', /\b(wind|air|breeze)\b/], ['snowflake', /\b(snow|frost|winter|ice)\b/],
+            ['earth-asia', /\b(earth|world|universe|universal)\b/], ['mountain', /\b(mountain|hill|rock)\b/],
+            ['leaf', /\b(leaf|leaves|grass|basil|tulsi)\b/], ['tree', /\b(tree|forest)\b/], ['seedling', /\b(life|alive|living|new|fresh|sprout)\b/],
+            ['paw', /\b(tiger|lion|lioness|leopard)\b/], ['dove', /\b(peace|peaceful|calm|serene|tranquil|swan|bird|liberation|free)\b/],
+            ['crown', /\b(king|queen|prince|princess|royal|ruler|noble|emperor)\b/], ['gem', /\b(gem|jewel|pearl|diamond|beauty|beautiful|graceful|grace)\b/],
+            ['coins', /\b(gold|golden|wealth|prosperity|prosperous)\b/], ['shield-halved', /\b(warrior|brave|courage|courageous|hero|battle|strong|strength)\b/],
+            ['trophy', /\b(victory|victorious|winner|conqueror)\b/],
+            ['book-open', /\b(knowledge|wisdom|wise|learned|scholar|veda|vedas|literature)\b/], ['feather-pointed', /\b(poem|poetry|poet|poetic)\b/],
+            ['music', /\b(music|musical|melody|song|dance|singer)\b/],
+            ['heart', /\b(love|loving|beloved|heart|affection|affectionate|kind)\b/], ['face-smile', /\b(joy|joyful|happy|happiness|delight|cheerful|smile)\b/],
+            ['gift', /\b(gift|blessing|blessed)\b/]
+        ];
+        const DIVINE = /\b(god|goddess|lord|divine|deity|sacred|holy|guru|prayer|devotee|devotion|spiritual)\b/;
+        function pickSymbol(item) {
+            if (item.symbol && SYMBOL_COLORS[item.symbol]) return item.symbol;
+            const m = String(item.meaning || '').toLowerCase();
+            for (const [icon, re] of SYMBOL_RULES) if (re.test(m)) return icon;
+            if (DIVINE.test(m)) {
+                const faith = `${item.origin || ''} ${(item.religions || []).join(' ')}`.toLowerCase();
+                if (/sikh|punjabi/.test(faith)) return 'khanda';
+                if (/jain/.test(faith)) return 'hand';
+                if (/arabic|quran|urdu|muslim|hebrew|biblical|christian|english/.test(faith)) return 'hands-praying';
+                return 'om';
             }
+            return 'feather';
+        }
+        function getNameLogo(item) {
+            const icon = pickSymbol(item);
+            return `<i class="fa-solid fa-${icon} ${SYMBOL_COLORS[icon]}"></i>`;
         }
 
         // Tab Switching
