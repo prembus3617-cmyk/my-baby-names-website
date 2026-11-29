@@ -419,7 +419,7 @@ ${bc.html}
   </div>
   <div class="hero-actions">
     <button class="btn btn-ghost" type="button" onclick="aarambhSpeak(${esc(JSON.stringify(n.name))})">🔊 Listen</button>
-    <a class="btn btn-primary" href="/#name=${encodeURIComponent(n.name)}">♥ Add to shortlist</a>
+    <a class="btn btn-primary" href="/#add=${encodeURIComponent(n.name)}" rel="nofollow">♥ Add to shortlist</a>
     <a class="btn btn-wa" href="https://wa.me/?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">Share on WhatsApp</a>
   </div>
 </section>
@@ -474,7 +474,8 @@ ${groups.filter(([, l]) => l.length).map(([t, l]) => `<section class="section"><
 // ---------------------------------------------------------------- trust & legal pages
 // About, Contact, Privacy Policy and Disclaimer: needed for user trust and for Google AdSense approval.
 // Review the wording before going live; it describes how the site works today (no accounts, shortlist kept in the browser).
-const UPDATED = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+// Change this by hand whenever you edit the Privacy Policy or Disclaimer text (it used to change on every build).
+const UPDATED = '29 November 2026';
 const mail = `<a href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a>`;
 
 const INFO_PAGES = [
@@ -547,7 +548,7 @@ const INFO_PAGES = [
 <h2 class="section-title">Rashi, nakshatra and numerology</h2>
 <p class="prose">Rashi and nakshatra are worked out from the first syllable of a name using the traditional naming chart, and numerology uses the Chaldean system. This is not a personal horoscope or astrological consultation. For naming ceremonies and religious guidance, please consult your family priest or a qualified astrologer.</p>
 <h2 class="section-title">Tools</h2>
-<p class="prose">Results from the AI Contextual Generator, Parent Name Blender and BabyName Match are suggestions for inspiration. The Domain &amp; Social Check is an estimate only, not a live availability check: always confirm with the domain registrar or social platform before relying on it.</p>
+<p class="prose">Results from the AI Contextual Generator, Parent Name Blender and BabyName Match are suggestions for inspiration. The Domain &amp; Social Handle Ideas tool does not check availability itself: it links to each registrar or platform so you can confirm there before relying on it.</p>
 <h2 class="section-title">External links and ads</h2>
 <p class="prose">The site may link to other websites and show ads from third parties. We are not responsible for the content, products or policies of those sites.</p>
 <h2 class="section-title">Corrections</h2>

@@ -224,6 +224,7 @@
         .alpha-btn:hover { border-color: var(--terracotta); color: var(--terracotta-deep); }
         .alpha-btn.is-active { background: var(--terracotta); border-color: var(--terracotta); color: #fff; }
         .alpha-btn.alpha-all { grid-column: span 2; }
+        .alpha-btn:disabled { opacity: .35; cursor: not-allowed; border-color: var(--line, #E7DCCB); color: inherit; }
         .field-select {
             width: 100%; min-height: 44px; padding: .6rem 2.25rem .6rem .9rem; border-radius: .9rem;
             background: #FAF6EF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2376685A' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right .9rem center;
@@ -636,7 +637,7 @@
                             <i class="fa-solid fa-magnifying-glass"></i>
                         </div>
                         <h3 class="text-xl font-bold text-stone-900">No names match yet</h3>
-                        <p class="text-stone-600 text-sm max-w-sm mx-auto">Try a different spelling, or loosen the origin, theme or letter filters.</p>
+                        <p class="text-stone-600 text-sm max-w-sm mx-auto">Try a different spelling, or loosen some filters (gender, rashi, nakshatra, syllable, origin, theme or letter).</p>
                         <button type="button" onclick="resetFilters()" class="min-h-[44px] px-5 rounded-xl bg-stone-900 text-white text-sm font-semibold hover:bg-stone-800 transition-colors">Reset all filters</button>
                     </div>
 
@@ -783,14 +784,14 @@
             </div>
         </section>
 
-        <!-- TAB 4: INSTANT INDIAN DOMAIN & SOCIAL AVAILABILITY CHECKER -->
+        <!-- TAB 4: DOMAIN & SOCIAL HANDLE IDEAS (links to official lookups) -->
         <section id="tab-availability" class="hidden space-y-8">
             <div class="max-w-3xl mx-auto bg-white rounded-3xl border border-stone-200 p-6 sm:p-10 shadow-sm space-y-8">
                 <div class="text-center space-y-3">
                     <span class="inline-flex items-center space-x-2 bg-sky-50 border border-sky-200 text-sky-800 px-3.5 py-1 rounded-full text-xs font-bold">
                         <i class="fa-solid fa-globe"></i> <span>Digital Identity Registry</span>
                     </span>
-                    <h2 class="text-2xl sm:text-4xl font-extrabold font-heading text-stone-900">Instant Indian Domain & Social Availability Checker</h2>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold font-heading text-stone-900">Indian Domain &amp; Social Handle Ideas</h2>
                     <p class="text-stone-600 text-sm sm:text-base">Secure your child's digital footprint early across Indian extensions (.in, .co.in, .com) and social handles (Instagram, Twitter/X, YouTube).</p>
                 </div>
 
@@ -802,7 +803,7 @@
                         </div>
                         <button onclick="checkIndianDigitalAvailability()" class="px-6 py-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center space-x-2">
                             <i class="fa-solid fa-magnifying-glass"></i>
-                            <span>Check Availability</span>
+                            <span>Get Ideas</span>
                         </button>
                     </div>
                 </div>
@@ -811,7 +812,7 @@
                 <div id="availability-results" class="hidden space-y-6">
                     <div class="border-b border-stone-100 pb-3">
                         <h3 id="checked-target-title" class="text-lg font-bold text-stone-900 font-heading">Digital Footprint for "Shivansh"</h3>
-                        <p class="text-xs text-stone-500">Live simulation check across .in registry and popular social platforms.</p>
+                        <p class="text-xs text-stone-500">We can't see registrations from here. Tap <strong>Check ↗</strong> to open the official lookup and confirm before you buy or register.</p>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -819,7 +820,7 @@
                         <div class="bg-stone-50 p-5 rounded-2xl border border-stone-200 space-y-3">
                             <div class="flex items-center justify-between">
                                 <span class="font-bold text-sm text-stone-800"><i class="fa-solid fa-globe text-sky-600 mr-2"></i>Indian Web Domains</span>
-                                <span id="domain-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700">Available</span>
+                                <span id="domain-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-50 text-sky-700">Tap to check</span>
                             </div>
                             <ul id="domain-list" class="space-y-2 text-xs font-medium text-stone-600">
                                 <!-- Populated by JS -->
@@ -830,7 +831,7 @@
                         <div class="bg-stone-50 p-5 rounded-2xl border border-stone-200 space-y-3">
                             <div class="flex items-center justify-between">
                                 <span class="font-bold text-sm text-stone-800"><i class="fa-solid fa-share-nodes text-orange-600 mr-2"></i>Social Handles</span>
-                                <span id="social-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700">Mixed</span>
+                                <span id="social-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-50 text-sky-700">Tap to check</span>
                             </div>
                             <ul id="social-list" class="space-y-2 text-xs font-medium text-stone-600">
                                 <!-- Populated by JS -->
@@ -1450,6 +1451,23 @@
                 alphabet.map(letter => `<button type="button" onclick="filterByAlphabet('${letter}')" id="alpha-${letter}" class="alpha-btn" aria-pressed="false">${letter}</button>`).join('');
         }
 
+        // Disable A–Z letters and syllable chips that would show zero names (re-checked on every search,
+        // so they switch on automatically when names are added).
+        function refreshStartOptions() {
+            const starts = indianBabyNames.map(n => n.name.toLowerCase());
+            document.querySelectorAll('.alpha-btn:not(.alpha-all)').forEach(btn => {
+                const l = btn.id.replace('alpha-', '').toLowerCase();
+                const empty = !starts.some(s => s.startsWith(l));
+                btn.disabled = empty;
+                btn.title = empty ? 'No names start with this letter yet' : '';
+            });
+            document.querySelectorAll('.syl-chip').forEach(chip => {
+                const empty = !starts.some(s => s.startsWith(chip.dataset.syl.toLowerCase()));
+                chip.disabled = empty;
+                chip.classList.toggle('hidden', empty);
+            });
+        }
+
         function filterByAlphabet(letter) {
             currentAlphabet = letter;
             document.querySelectorAll('.alpha-btn').forEach(btn => {
@@ -1686,9 +1704,9 @@
             const emptyState = document.getElementById('empty-state');
             const countEl = document.getElementById('results-count');
 
-            countEl.innerText = `Showing ${list.length} Indian names`;
+            countEl.innerText = `Showing ${list.length} Indian ${list.length === 1 ? 'name' : 'names'}`;
             const applyBtn = document.getElementById('drawer-apply');
-            if (applyBtn) applyBtn.innerText = list.length ? `Show ${list.length} names` : 'No matches';
+            if (applyBtn) applyBtn.innerText = list.length ? `Show ${list.length} ${list.length === 1 ? 'name' : 'names'}` : 'No matches';
 
             if (list.length === 0) {
                 grid.innerHTML = '';
@@ -1717,7 +1735,7 @@
 
         // Search & Filter Logic
         function handleSearch() {
-            const query = document.getElementById('search-input').value.toLowerCase();
+            const query = document.getElementById('search-input').value.trim().replace(/\s+/g, ' ').toLowerCase();
             const gender = document.getElementById('filter-gender').value;
             const origin = document.getElementById('filter-origin').value;
             const sortBy = document.getElementById('sort-by').value;
@@ -1727,6 +1745,7 @@
             const syl = (document.getElementById('filter-syllable')?.value || '').trim().toLowerCase();
             document.querySelectorAll('.syl-chip').forEach(c => c.classList.toggle('is-active', c.dataset.syl.toLowerCase() === syl));
 
+            refreshStartOptions();
             let filtered = indianBabyNames.filter(item => {
                 if (sharedNames && !sharedNames.has(seoSlug(item.name))) return false;
                 const p = getProfile(item);
@@ -1775,7 +1794,7 @@
         const TAB_TITLES = {
             match: 'BabyName Match: Swipe Baby Names with Your Partner',
             'ai-gen': 'AI Indian Baby Name Generator: Epics, Nature & Nakshatra',
-            availability: 'Baby Name Domain & Instagram Handle Checker',
+            availability: 'Baby Name Domain & Instagram Handle Ideas',
             heritage: 'Indian Naming Traditions: Heritage & Roots Hub',
             combiner: 'Parent Name Blender: Combine Mother & Father Names',
             favorites: 'Your Baby Name Shortlist'
@@ -2160,42 +2179,36 @@
             }, 800);
         }
 
-        // INSTANT INDIAN DOMAIN & SOCIAL AVAILABILITY CHECKER
+        // DOMAIN & SOCIAL HANDLE IDEAS
+        // We can't see live registrations from the browser, so instead of guessing "Available"/"Taken"
+        // each idea links to the official lookup where the parent can confirm it.
         function checkIndianDigitalAvailability() {
             const nameInput = document.getElementById('check-name-input').value.trim() || "Shivansh";
             const cleanName = nameInput.toLowerCase().replace(/[^a-z0-9]/g, '');
+            if (!cleanName) { showToast('Please type the name in English letters (A–Z) to get domain and handle ideas.'); return; }
 
-            document.getElementById('checked-target-title').innerText = `Digital Footprint for "${nameInput}"`;
+            document.getElementById('checked-target-title').innerText = `Domain & handle ideas for "${nameInput}"`;
             document.getElementById('availability-results').classList.remove('hidden');
 
-            const domains = [
-                { ext: '.in', available: true },
-                { ext: '.co.in', available: cleanName.length > 4 },
-                { ext: '.com', available: cleanName.length > 6 },
-                { ext: '.org.in', available: true }
-            ];
-
+            const domains = ['.in', '.co.in', '.com', '.org.in'].map(ext => ({
+                label: cleanName + ext, url: `https://www.whois.com/whois/${cleanName}${ext}` }));
             const socials = [
-                { platform: 'Instagram', handle: '@' + cleanName, available: cleanName.length > 5 },
-                { platform: 'YouTube', handle: '@' + cleanName + 'official', available: true },
-                { platform: 'Twitter / X', handle: '@' + cleanName, available: cleanName.length > 6 }
+                { platform: 'Instagram', handle: '@' + cleanName, url: `https://www.instagram.com/${cleanName}/` },
+                { platform: 'YouTube', handle: '@' + cleanName + 'official', url: `https://www.youtube.com/@${cleanName}official` },
+                { platform: 'X (Twitter)', handle: '@' + cleanName, url: `https://x.com/${cleanName}` }
             ];
+            const checkLink = url => `<a href="${url}" target="_blank" rel="noopener nofollow" class="shrink-0 px-2 py-0.5 rounded text-[10px] font-bold bg-sky-50 text-sky-700 hover:bg-sky-100">Check ↗</a>`;
 
             document.getElementById('domain-list').innerHTML = domains.map(d => `
-                <li class="flex items-center justify-between py-1 border-b border-stone-100">
-                    <span class="font-bold text-stone-800">${cleanName}${d.ext}</span>
-                    <span class="px-2 py-0.5 rounded text-[10px] font-bold ${d.available ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${d.available ? 'Available ✓' : 'Taken'}</span>
-                </li>
-            `).join('');
-
+                <li class="flex items-center justify-between gap-2 py-1 border-b border-stone-100">
+                    <span class="font-bold text-stone-800 break-all">${escapeHtml(d.label)}</span>${checkLink(d.url)}
+                </li>`).join('');
             document.getElementById('social-list').innerHTML = socials.map(s => `
-                <li class="flex items-center justify-between py-1 border-b border-stone-100">
-                    <span><strong class="text-stone-800">${s.platform}:</strong> ${s.handle}</span>
-                    <span class="px-2 py-0.5 rounded text-[10px] font-bold ${s.available ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${s.available ? 'Free ✓' : 'Claimed'}</span>
-                </li>
-            `).join('');
+                <li class="flex items-center justify-between gap-2 py-1 border-b border-stone-100">
+                    <span class="break-all"><strong class="text-stone-800">${s.platform}:</strong> ${escapeHtml(s.handle)}</span>${checkLink(s.url)}
+                </li>`).join('');
 
-            showToast(`Indian domain & social availability checked for ${nameInput}!`);
+            showToast(`Domain & handle ideas ready for ${nameInput}. Tap "Check" to confirm each one.`);
         }
 
         // DEEP INDIAN HERITAGE & DIASPORA ROOTS HUB
@@ -2674,15 +2687,24 @@
             try { history.replaceState(null, '', `#name=${encodeURIComponent(name)}`); } catch (e) {}
         }
         function clearNameHash() {
-            if (!location.hash.startsWith('#name=')) return;
+            if (!/^#(name|add)=/.test(location.hash)) return;
             try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
         }
         function openNameFromHash() {
-            const m = location.hash.match(/^#name=(.+)$/);
+            const m = location.hash.match(/^#(name|add)=(.+)$/);
             if (!m) return;
-            const wanted = decodeURIComponent(m[1]).toLowerCase();
-            const item = indianBabyNames.find(n => n.name.toLowerCase() === wanted);
-            if (item && (!currentModalName || currentModalName.id !== item.id)) openModal(item.id);
+            let wanted;
+            try { wanted = decodeURIComponent(m[2]).trim(); }
+            catch (e) { clearNameHash(); showToast('That link looks broken. Try searching for the name instead.'); return; }
+            const item = indianBabyNames.find(n => n.name.toLowerCase() === wanted.toLowerCase());
+            if (!item) {
+                try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+                showToast(`We couldn't find "${wanted.slice(0, 40)}" in our name list yet.`);
+                return;
+            }
+            // "Add to shortlist" on the static name pages links here as #add=<name>
+            if (m[1] === 'add' && !favorites.some(f => f.id === item.id)) toggleFavorite(item.id);
+            if (!currentModalName || currentModalName.id !== item.id) openModal(item.id);
         }
         function shareUrlFor(name) {
             const base = /^https?:$/.test(location.protocol) && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)
