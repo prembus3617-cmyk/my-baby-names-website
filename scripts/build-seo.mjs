@@ -623,6 +623,38 @@ const re = /(<!-- SEO-DIRECTORY:START[^>]*-->)[\s\S]*?(<!-- SEO-DIRECTORY:END --
 if (!re.test(indexHtml)) throw new Error('SEO-DIRECTORY markers not found in index.html');
 fs.writeFileSync(indexPath, indexHtml.replace(re, (_, a, b) => `${a}\n    ${directoryApp()}\n    ${b}`), 'utf8');
 
+// Cache-busting: add ?v=<content hash> to every assets/*.js|css reference, so browsers never pair a new page
+// with an old cached script (vercel.json caches /assets for up to a day). Runs last, after all files are written.
+{
+    const crypto = await import('node:crypto');
+    const hashOf = new Map();
+    const versionFor = (rel) => {
+        if (!hashOf.has(rel)) {
+            const file = path.join(ROOT, rel);
+            hashOf.set(rel, fs.existsSync(file) ? crypto.createHash('sha1').update(fs.readFileSync(file)).digest('hex').slice(0, 10) : null);
+        }
+        return hashOf.get(rel);
+    };
+    const htmlFiles = [];
+    (function walk(dir) {
+        for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+            if (['.git', 'node_modules', 'scripts', '.claude'].includes(e.name)) continue;
+            const p = path.join(dir, e.name);
+            if (e.isDirectory()) walk(p); else if (e.name.endsWith('.html')) htmlFiles.push(p);
+        }
+    })(ROOT);
+    let stamped = 0;
+    for (const file of htmlFiles) {
+        const before = fs.readFileSync(file, 'utf8');
+        const after = before.replace(/((?:src|href)=")(\/?)(assets\/(?:js|css)\/[\w.-]+\.(?:js|css))(?:\?v=[\w]+)?"/g, (m, attr, slash, rel) => {
+            const v = versionFor(rel);
+            return v ? `${attr}${slash}${rel}?v=${v}"` : m;
+        });
+        if (after !== before) { fs.writeFileSync(file, after, 'utf8'); stamped++; }
+    }
+    console.log(`Asset versions:    ${hashOf.size} files stamped into ${stamped} changed pages`);
+}
+
 const count = f => pages.filter(f).length;
 console.log(`Site: ${SITE}`);
 console.log(`Name pages:        ${names.length}`);

@@ -61,7 +61,7 @@
     }
     </script>
     <!-- Ad config + loader (sets html.ads-on / html.ads-preview before paint) -->
-    <script src="assets/js/ads.js"></script>
+    <script src="assets/js/ads.js?v=fd267bd694"></script>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
@@ -1357,10 +1357,10 @@
     </footer>
 
     <!-- Shared data + naming engine (also used by scripts/build-seo.mjs) -->
-    <script src="assets/js/names-data.js"></script>
-    <script src="assets/js/naming-engine.js"></script>
-    <script src="assets/js/seo-shared.js"></script>
-    <script src="assets/js/seo-pages.js"></script>
+    <script src="assets/js/names-data.js?v=c41f5f8ef7"></script>
+    <script src="assets/js/naming-engine.js?v=c54818e421"></script>
+    <script src="assets/js/seo-shared.js?v=a4e31949e7"></script>
+    <script src="assets/js/seo-pages.js?v=344acdefe5"></script>
     <script>
         // Name dataset lives in assets/js/names-data.js (shared with the SEO page generator)
 
@@ -1407,7 +1407,7 @@
                 sel.value = prev;
                 if (sel.value !== prev) sel.value = 'all';
             };
-            fill('filter-rashi', 'Any rashi', RASHIS.map(r => [r.key, `${r.sym} ${r.key} · ${r.en} (${tally.rashi[r.key] || 0})`]));
+            fill('filter-rashi', 'Any rashi', RASHIS.map(r => [r.key, `${r.sym ? r.sym + ' ' : ''}${r.key} · ${r.en} (${tally.rashi[r.key] || 0})`]));
             fill('filter-nakshatra', 'Any nakshatra', NAKSHATRAS.map(([n]) => [n, `${n} (${tally.nak[n] || 0})`]));
             nakTally = tally.nak; nakOptionsFor = null; syncNakshatraOptions();
             fill('filter-numerology', 'Any number', Object.keys(NUMEROLOGY).map(n => [n, `${n} · ${NUMEROLOGY[n].planet} (${tally.num[n] || 0})`]));
@@ -1474,6 +1474,11 @@
             });
         }
 
+        // Fallbacks so the page still works if a browser serves an older cached naming-engine.js
+        const symFor = r => (typeof RASHI_SYM !== 'undefined' && RASHI_SYM[r]) || '';
+        const nakInRashi = r => typeof nakshatrasInRashi === 'function' ? nakshatrasInRashi(r) : NAKSHATRAS.map(([n]) => n);
+        const sylFor = fn => typeof padaSyllables === 'function' ? padaSyllables(fn) : [];
+
         // Nakshatra dropdown only lists the stars of the chosen rashi; a star outside it is cleared
         let nakTally = {}, nakOptionsFor = null;
         function syncNakshatraOptions() {
@@ -1482,7 +1487,7 @@
             const rashi = rashiSel.value || 'all';
             if (rashi === nakOptionsFor) return;
             nakOptionsFor = rashi;
-            const list = rashi === 'all' ? NAKSHATRAS.map(([n]) => n) : nakshatrasInRashi(rashi);
+            const list = rashi === 'all' ? NAKSHATRAS.map(([n]) => n) : nakInRashi(rashi);
             const prev = sel.value || 'all';
             sel.innerHTML = `<option value="all">${rashi === 'all' ? 'Any nakshatra' : 'Any in ' + escapeHtml(rashi)}</option>` +
                 list.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)} (${nakTally[n] || 0})</option>`).join('');
@@ -1494,10 +1499,10 @@
             const box = document.getElementById('astro-hint');
             if (!box) return;
             if (rashiF === 'all' && nakF === 'all') { box.classList.add('hidden'); box.innerHTML = ''; return; }
-            const sylls = nakF !== 'all' ? padaSyllables(n => n === nakF) : padaSyllables((n, r) => r === rashiF);
+            const sylls = nakF !== 'all' ? sylFor(n => n === nakF) : sylFor((n, r) => r === rashiF);
             const label = nakF !== 'all'
                 ? `<i class="fa-solid fa-star text-amber-500 text-xs"></i> <strong>${escapeHtml(nakF)}</strong> nakshatra`
-                : `<span class="text-base leading-none">${RASHI_SYM[rashiF] || ''}</span> <strong>${escapeHtml(rashiF)}</strong> rashi · ${escapeHtml(RASHI_EN[rashiF] || '')}`;
+                : `<span class="text-base leading-none">${symFor(rashiF)}</span> <strong>${escapeHtml(rashiF)}</strong> rashi · ${escapeHtml(RASHI_EN[rashiF] || '')}`;
             box.innerHTML = `<p class="text-sm text-royal-900 mb-2">${label}: names traditionally start with</p><div class="flex flex-wrap gap-1.5">` +
                 sylls.map(s => s.key
                     ? `<button type="button" onclick="setSyllable('${s.key.charAt(0).toUpperCase() + s.key.slice(1)}')" class="astro-syl${syl === s.key ? ' is-active' : ''}" aria-pressed="${syl === s.key}">${escapeHtml(s.display)}</button>`
@@ -1627,7 +1632,7 @@
                     </div>
                     <p class="mt-3 text-[0.9375rem] text-stone-700 leading-relaxed line-clamp-2">${escapeHtml(item.meaning)}</p>
                     ${p.rashi ? `<p class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-600">
-                        <span class="inline-flex items-center gap-1"><span class="text-royal-500" aria-hidden="true">${RASHI_SYM[p.rashi] || ''}</span><span class="font-semibold text-stone-800">${escapeHtml(p.rashi)}</span> rashi</span>
+                        <span class="inline-flex items-center gap-1"><span class="text-royal-500" aria-hidden="true">${symFor(p.rashi)}</span><span class="font-semibold text-stone-800">${escapeHtml(p.rashi)}</span> rashi</span>
                         <span class="inline-flex items-center gap-1"><i class="fa-solid fa-star text-amber-500 text-[10px]"></i>${escapeHtml(p.nakshatra)}</span>
                         <span class="inline-flex items-center gap-1"><i class="fa-solid fa-hashtag text-orange-500 text-[10px]"></i>${escapeHtml(p.numerology)}</span>
                     </p>` : ''}
@@ -1753,7 +1758,13 @@
             }
 
             emptyState.classList.add('hidden');
-            grid.innerHTML = list.map(nameCardHtml).join('');
+            grid.innerHTML = list.map(item => {
+                try { return nameCardHtml(item); }
+                catch (e) { console.error('Card failed for', item && item.name, e); return ''; }
+            }).join('');
+            if (list.length && !grid.children.length) {
+                grid.innerHTML = '<div class="col-span-full rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">Names couldn\'t be shown. Please refresh the page (Ctrl+Shift+R or Cmd+Shift+R).</div>';
+            }
         }
 
         // Number of active filters shown on the mobile "Filters" button
@@ -2660,7 +2671,7 @@
             const num = NUMEROLOGY[p.numerology];
 
             const rashiTile = document.getElementById('modal-fact-rashi');
-            rashiTile.innerText = p.rashi ? `${RASHI_SYM[p.rashi] || ''} ${p.rashi} · ${p.rashiEn}`.trim() : '—';
+            rashiTile.innerText = p.rashi ? `${symFor(p.rashi)} ${p.rashi} · ${p.rashiEn}`.trim() : '—';
             rashiTile.title = rashiTile.innerText;
             const nakTile = document.getElementById('modal-fact-nakshatra');
             nakTile.innerText = p.nakshatra ? `${p.nakshatra}${p.pada ? ' · Pada ' + p.pada : ''}` : '—';
