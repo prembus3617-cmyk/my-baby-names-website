@@ -1092,14 +1092,15 @@
                             <input type="text" id="mono-1" maxlength="1" oninput="updateMonogram()" value="O" class="w-full min-h-[44px] text-center rounded-xl bg-white border border-amber-200 font-bold text-base uppercase text-stone-900 focus:ring-2 focus:ring-amber-400 focus:outline-none">
                         </div>
                         <div class="flex flex-col justify-between">
-                            <label for="mono-2" class="block text-[10px] font-bold text-stone-600 uppercase mb-1">Baby's initial</label>
-                            <input type="text" id="mono-2" maxlength="1" readonly class="w-full min-h-[44px] text-center rounded-xl bg-stone-100 border border-amber-200 font-bold text-base uppercase text-stone-700 cursor-not-allowed" title="Automatically populated from baby name">
+                            <label for="mono-2" class="block text-[10px] font-bold text-stone-600 uppercase mb-1">First name initial</label>
+                            <input type="text" id="mono-2" maxlength="1" readonly class="w-full min-h-[44px] text-center rounded-xl bg-stone-100 border border-amber-200 font-bold text-base uppercase text-stone-700 cursor-not-allowed" title="Filled in automatically from the first letter of the name" aria-readonly="true" tabindex="-1">
                         </div>
                         <div class="flex flex-col justify-between">
-                            <label for="mono-3" class="block text-[10px] font-bold text-stone-600 uppercase mb-1">Mother's initial</label>
-                            <input type="text" id="mono-3" maxlength="1" oninput="updateMonogram()" value="M" class="w-full min-h-[44px] text-center rounded-xl bg-white border border-amber-200 font-bold text-base uppercase text-stone-900 focus:ring-2 focus:ring-amber-400 focus:outline-none">
+                            <label for="mono-3" class="block text-[10px] font-bold text-stone-600 uppercase mb-1">Middle name initial <span class="normal-case font-semibold text-stone-400">(optional)</span></label>
+                            <input type="text" id="mono-3" maxlength="1" oninput="updateMonogram()" value="" placeholder="–" autocomplete="off" aria-describedby="mono-3-hint" class="placeholder-stone-300 w-full min-h-[44px] text-center rounded-xl bg-white border border-amber-200 font-bold text-base uppercase text-stone-900 focus:ring-2 focus:ring-amber-400 focus:outline-none">
                         </div>
                     </div>
+                    <p id="mono-3-hint" class="text-[11px] text-stone-500">The first name initial comes from the name. Leave the middle name initial empty if there isn't one.</p>
                 </section>
 
                 <!-- Digital identity -->
@@ -1372,7 +1373,9 @@
         let favorites = JSON.parse(localStorage.getItem('aarambh_favs')) || [];
         let mutualMatches = JSON.parse(localStorage.getItem('aarambh_matches')) || [];
         let globalDadInit = localStorage.getItem('aarambh_dad_init') || "O";
-        let globalManualInit = localStorage.getItem('aarambh_manual_init') || "M";
+        let globalMiddleInit = (localStorage.getItem('aarambh_middle_init') || '').replace(/[^A-Za-z]/g, '').slice(0, 1).toUpperCase();
+        // Monogram: father · first-name · middle-name initials; the middle one is optional and skipped when empty
+        const monogramParts = first => [globalDadInit, first, globalMiddleInit].filter(Boolean);
         let currentAlphabet = 'all';
         let swiperIndex = 0;
         let activeTab = 'explore';
@@ -1639,7 +1642,7 @@
                     <div class="mt-auto pt-4">
                         <div class="pt-3.5 border-t border-stone-100 flex items-center justify-between gap-3 text-xs">
                             <span class="flex items-center gap-2 min-w-0">
-                                <span class="monogram" title="Family monogram: father · baby · mother">${escapeHtml(globalDadInit)}<span class="text-amber-500">·</span>${firstLetter}<span class="text-amber-500">·</span>${escapeHtml(globalManualInit)}</span>
+                                <span class="monogram" title="Family monogram: father · first name${globalMiddleInit ? ' · middle name' : ''}">${monogramParts(firstLetter).map(escapeHtml).join('<span class="text-amber-500">·</span>')}</span>
                                 <span class="text-stone-500 font-medium truncate">${escapeHtml(item.vibe || 'Modern & Sleek')}</span>
                             </span>
                             <span class="text-stone-500 font-semibold shrink-0">#${item.rank || 25}</span>
@@ -2582,7 +2585,7 @@
                             <div style="font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:#1F1A16">Aarambh <span style="color:#C2501F">Names</span></div>
                             <div style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#76685A">namesforindianbaby.com</div>
                         </div>
-                        <div style="text-align:right;font-size:11px;color:#5E5244">${escapeHtml(today)}<br>Family monogram: <strong style="font-family:'Playfair Display',serif">${escapeHtml(globalDadInit)} · ? · ${escapeHtml(globalManualInit)}</strong></div>
+                        <div style="text-align:right;font-size:11px;color:#5E5244">${escapeHtml(today)}<br>Family monogram: <strong style="font-family:'Playfair Display',serif">${monogramParts('?').map(escapeHtml).join(' · ')}</strong></div>
                     </div>
                     <h1 style="font-family:'Playfair Display',serif;font-size:30px;margin:0 0 4px">Our baby name shortlist</h1>
                     <p style="font-size:12px;color:#5E5244;margin:0 0 16px">${favorites.length} name${favorites.length === 1 ? '' : 's'} with meanings, rashi, nakshatra and numerology.</p>
@@ -2592,7 +2595,7 @@
                             return `<div class="print-card" style="border:1px solid #E7DCCB;border-radius:12px;padding:12px 14px;background:#FFFDF9">
                                 <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
                                     <span style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700">${escapeHtml(item.name)}</span>
-                                    <span style="font-family:'Playfair Display',serif;font-size:12px;font-weight:700;color:#6C471A;background:#F5EBC9;border-radius:6px;padding:2px 6px">${escapeHtml(globalDadInit)}·${escapeHtml(item.name.charAt(0).toUpperCase())}·${escapeHtml(globalManualInit)}</span>
+                                    <span style="font-family:'Playfair Display',serif;font-size:12px;font-weight:700;color:#6C471A;background:#F5EBC9;border-radius:6px;padding:2px 6px">${monogramParts(item.name.charAt(0).toUpperCase()).map(escapeHtml).join('·')}</span>
                                 </div>
                                 <div style="font-size:11px;color:#76685A;margin-top:2px">${escapeHtml(item.pronunciation || '')} · ${escapeHtml(item.gender)} · ${escapeHtml(item.origin)}</div>
                                 <div style="font-size:13px;margin-top:6px">${escapeHtml(item.meaning)}</div>
@@ -2630,7 +2633,7 @@
 
             document.getElementById('mono-1').value = globalDadInit;
             document.getElementById('mono-2').value = item.name.charAt(0).toUpperCase();
-            document.getElementById('mono-3').value = globalManualInit;
+            document.getElementById('mono-3').value = globalMiddleInit;
             updateMonogram();
 
             const similarContainer = document.getElementById('modal-similar');
@@ -2798,16 +2801,18 @@
         function updateMonogram() {
             const m1 = (document.getElementById('mono-1').value || 'O').toUpperCase();
             const m2 = currentModalName ? currentModalName.name.charAt(0).toUpperCase() : 'A';
-            const m3 = (document.getElementById('mono-3').value || 'M').toUpperCase();
-            
+            const midInput = document.getElementById('mono-3');
+            const m3 = (midInput.value || '').replace(/[^A-Za-z]/g, '').slice(0, 1).toUpperCase(); // optional: letters only
+            if (midInput.value !== m3) midInput.value = m3;
+
             globalDadInit = m1;
-            globalManualInit = m3;
-            
+            globalMiddleInit = m3;
+
             localStorage.setItem('aarambh_dad_init', globalDadInit);
-            localStorage.setItem('aarambh_manual_init', globalManualInit);
+            localStorage.setItem('aarambh_middle_init', globalMiddleInit);
 
             document.getElementById('mono-2').value = m2;
-            document.getElementById('monogram-preview-badge').innerText = `${m1}·${m2}·${m3}`;
+            document.getElementById('monogram-preview-badge').innerText = monogramParts(m2).join('·');
 
             handleSearch(); // re-render with the current filters so the monogram chips update in place
             if (activeTab === 'favorites') renderFavorites();
