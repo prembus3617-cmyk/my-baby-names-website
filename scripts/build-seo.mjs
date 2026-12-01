@@ -423,7 +423,7 @@ ${bc.html}
     <div class="fact"><div class="label">Rashi</div><div class="v">${esc(p.rashi ? `${p.rashi} · ${p.rashiEn}` : '–')}</div></div>
     <div class="fact"><div class="label">Nakshatra</div><div class="v">${esc(p.nakshatra || '–')}</div></div>
     <div class="fact"><div class="label">Numerology</div><div class="v">${esc(p.numerology || '–')}</div></div>
-    <div class="fact"><div class="label">Popularity</div><div class="v">#${esc(n.rank || 25) } in India</div></div>
+    <div class="fact"><div class="label">Popularity</div><div class="v">#${esc(n.rank || 25)} trending</div></div>
   </div>
   <div class="hero-actions">
     <button class="btn btn-ghost" type="button" onclick="aarambhSpeak(${esc(JSON.stringify(n.name))})">🔊 Listen</button>
