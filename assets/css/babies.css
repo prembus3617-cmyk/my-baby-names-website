@@ -1,0 +1,24 @@
+/* Background theme: a few soft crawling babies moving slowly behind the page content.
+   Purely decorative: fixed behind everything, ignores clicks, hidden from screen readers and print. */
+.baby-crawl-layer { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.baby-crawl-layer .crawler { position: absolute; left: 0; width: var(--size, 72px); opacity: var(--alpha, .14);
+    animation: baby-crawl-x var(--dur, 60s) linear var(--delay, 0s) infinite; will-change: transform; }
+.baby-crawl-layer .crawler img { display: block; width: 100%; height: auto; animation: baby-crawl-bob .9s ease-in-out infinite alternate; transform-origin: 50% 90%; }
+.baby-crawl-layer .crawler.to-left { animation-name: baby-crawl-x-left; }
+.baby-crawl-layer .crawler.to-left img { animation-name: baby-crawl-bob-left; }
+@keyframes baby-crawl-x { from { transform: translateX(-140px); } to { transform: translateX(calc(100vw + 40px)); } }
+@keyframes baby-crawl-x-left { from { transform: translateX(calc(100vw + 40px)); } to { transform: translateX(-140px); } }
+@keyframes baby-crawl-bob { from { transform: translateY(0) rotate(-1.5deg); } to { transform: translateY(-3px) rotate(1.5deg); } }
+@keyframes baby-crawl-bob-left { from { transform: scaleX(-1) translateY(0) rotate(-1.5deg); } to { transform: scaleX(-1) translateY(-3px) rotate(1.5deg); } }
+/* Fewer, smaller babies on phones so text stays easy to read */
+@media (max-width: 640px) {
+    .baby-crawl-layer .crawler { width: calc(var(--size, 72px) * .75); }
+    .baby-crawl-layer .crawler.hide-sm { display: none; }
+}
+/* Visitors who prefer less motion get still babies resting along the edges */
+@media (prefers-reduced-motion: reduce) {
+    .baby-crawl-layer .crawler, .baby-crawl-layer .crawler img { animation: none; }
+    .baby-crawl-layer .crawler { left: var(--rest, 5%); }
+    .baby-crawl-layer .crawler.to-left img { transform: scaleX(-1); }
+}
+@media print { .baby-crawl-layer { display: none; } }
