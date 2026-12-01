@@ -200,6 +200,13 @@
         button.astro-syl:hover { border-color: #43378C; }
         .astro-syl.is-active { background: #43378C; border-color: #43378C; color: #fff; }
         .astro-syl.is-static { color: #8A8296; border-style: dashed; }
+        .rashi-btn { display: inline-flex; flex-direction: column; align-items: flex-start; justify-content: center; flex: 0 0 auto; min-width: 7.5rem; min-height: 52px; padding: .4rem .75rem; border-radius: .9rem; border: 1px solid var(--line); background: #FAF6EF; text-align: left; transition: border-color .15s, background .15s; }
+        .rashi-btn:hover { border-color: #9C95D6; }
+        .rashi-btn .rb-name { font-weight: 700; font-size: .82rem; color: var(--ink); white-space: nowrap; }
+        .rashi-btn .rb-sub { font-size: .7rem; color: #76685A; white-space: nowrap; }
+        .rashi-btn.is-active { background: #43378C; border-color: #43378C; }
+        .rashi-btn.is-active .rb-name, .rashi-btn.is-active .rb-sub { color: #fff; }
+        @media (min-width: 640px) { .rashi-btn { min-width: 0; } }
         .alpha-btn:disabled { opacity: .35; cursor: not-allowed; border-color: var(--line, #E7DCCB); color: inherit; }
         .field-select {
             width: 100%; min-height: 44px; padding: .6rem 2.25rem .6rem .9rem; border-radius: .9rem;
@@ -304,7 +311,7 @@
     </style>
     <link rel="stylesheet" href="assets/css/babies.css?v=5e637e41e6">
     <!-- Compiled Tailwind CSS (built once with npm run build:css; must stay after the inline <style> to keep the same cascade) -->
-    <link rel="stylesheet" href="assets/css/app.css?v=640679906c">
+    <link rel="stylesheet" href="assets/css/app.css?v=34af87e1ab">
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-100 selection:text-amber-900">
     <!-- Background theme: crawling babies (decorative) -->
@@ -597,6 +604,14 @@
 
                 <!-- Results -->
                 <div class="min-w-0 space-y-5 mt-6 lg:mt-0">
+                    <!-- Browse by rashi: one tap filters by the baby's moon sign (tap again to clear) -->
+                    <section aria-labelledby="rashi-strip-h" class="rounded-2xl bg-white border border-stone-200 p-3.5 sm:p-4">
+                        <div class="flex items-center justify-between gap-3 mb-2.5">
+                            <h2 id="rashi-strip-h" class="text-sm font-bold text-stone-900"><i class="fa-solid fa-moon text-royal-500 text-xs mr-1.5"></i>Browse by rashi</h2>
+                            <a href="/baby-names/rashi/" class="text-xs font-bold text-orange-700 hover:text-orange-800">Rashi starting letters chart →</a>
+                        </div>
+                        <div id="rashi-strip" class="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 sm:grid sm:grid-cols-4 xl:grid-cols-6 sm:overflow-visible" role="group" aria-label="Filter by rashi"></div>
+                    </section>
                     <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                         <p id="results-count" class="min-w-0 text-sm font-semibold text-stone-600" aria-live="polite">Showing all names</p>
                         <div class="flex items-center gap-2 ml-auto">
@@ -754,9 +769,15 @@
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="space-y-1.5">
-                            <label class="block text-xs font-bold uppercase tracking-wider text-stone-500">Birth Nakshatra / Rashi (Optional)</label>
-                            <input type="text" id="ai-nakshatra" placeholder="e.g. Rohini, Ashwini starting letter 'A'" class="w-full px-4 py-3 rounded-xl bg-white border border-stone-200 text-stone-800 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="space-y-1.5">
+                                <label for="ai-rashi" class="block text-xs font-bold uppercase tracking-wider text-stone-500">Rashi</label>
+                                <select id="ai-rashi" onchange="syncAiNakshatra()" class="w-full px-3 py-3 rounded-xl bg-white border border-stone-200 text-stone-800 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"><option value="">Any rashi</option></select>
+                            </div>
+                            <div class="space-y-1.5">
+                                <label for="ai-nakshatra" class="block text-xs font-bold uppercase tracking-wider text-stone-500">Nakshatra</label>
+                                <select id="ai-nakshatra" class="w-full px-3 py-3 rounded-xl bg-white border border-stone-200 text-stone-800 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"><option value="">Any nakshatra</option></select>
+                            </div>
                         </div>
                         <div class="space-y-1.5">
                             <label class="block text-xs font-bold uppercase tracking-wider text-stone-500">Aesthetic Vibe Preference</label>
@@ -1298,7 +1319,7 @@
                 </div>
                 <div class="mt-6">
                     <h3 class="section-label mb-2">By rashi</h3>
-                    <div class="flex flex-wrap gap-2"><a href="/baby-names/mesh-rashi-boy/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Mesh rashi boy</a><a href="/baby-names/mesh-rashi-girl/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Mesh rashi girl</a><a href="/baby-names/vrishabh-rashi-boy/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Vrishabh rashi boy</a><a href="/baby-names/vrishabh-rashi-girl/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Vrishabh rashi girl</a><a href="/baby-names/mithun-rashi-boy/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Mithun rashi boy</a><a href="/baby-names/mithun-rashi-girl/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Mithun rashi girl</a><a href="/baby-names/kark-rashi-boy/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Kark rashi boy</a><a href="/baby-names/kark-rashi-girl/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Kark rashi girl</a><a href="/baby-names/kanya-rashi-boy/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Kanya rashi boy</a><a href="/baby-names/kanya-rashi-girl/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Kanya rashi girl</a><a href="/baby-names/tula-rashi-boy/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Tula rashi boy</a><a href="/baby-names/tula-rashi-girl/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Tula rashi girl</a><a href="/baby-names/vrishchik-rashi-boy/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Vrishchik rashi boy</a><a href="/baby-names/vrishchik-rashi-girl/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Vrishchik rashi girl</a><a href="/baby-names/dhanu-rashi-boy/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Dhanu rashi boy</a><a href="/baby-names/makar-rashi-girl/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Makar rashi girl</a><a href="/baby-names/kumbh-rashi-boy/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Kumbh rashi boy</a><a href="/baby-names/kumbh-rashi-girl/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Kumbh rashi girl</a><a href="/baby-names/meen-rashi-boy/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Meen rashi boy</a><a href="/baby-names/meen-rashi-girl/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Meen rashi girl</a></div>
+                    <div class="flex flex-wrap gap-2"><a href="/baby-names/rashi/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">All 12 rashis: starting letters</a><a href="/baby-names/mesh-rashi/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Mesha (Mesh) rashi</a><a href="/baby-names/vrishabh-rashi/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Vrishabha (Vrishabh) rashi</a><a href="/baby-names/mithun-rashi/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Mithuna (Mithun) rashi</a><a href="/baby-names/kark-rashi/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Karka (Kark) rashi</a><a href="/baby-names/simha-rashi/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Simha rashi</a><a href="/baby-names/kanya-rashi/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Kanya rashi</a><a href="/baby-names/tula-rashi/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Tula rashi</a><a href="/baby-names/vrishchik-rashi/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Vrishchika (Vrishchik) rashi</a><a href="/baby-names/dhanu-rashi/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Dhanu rashi</a><a href="/baby-names/makar-rashi/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Makara (Makar) rashi</a><a href="/baby-names/kumbh-rashi/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Kumbha (Kumbh) rashi</a><a href="/baby-names/meen-rashi/" class="text-sm text-stone-800 px-3 py-1.5 rounded-full bg-stone-50 border border-stone-200 hover:border-orange-500 hover:text-orange-700 transition-colors">Meena (Meen) rashi</a></div>
                 </div>
                 <div class="mt-6">
                     <h3 class="section-label mb-2">By nakshatra</h3>
@@ -1357,13 +1378,13 @@
     <!-- Shared data + naming engine (also used by scripts/build-seo.mjs) -->
     <script src="assets/js/names-data.js?v=0f363301a4"></script>
     <script src="assets/js/naming-engine.js?v=c54818e421"></script>
-    <script src="assets/js/seo-shared.js?v=a4e31949e7"></script>
-    <script src="assets/js/seo-pages.js?v=ec177a8580"></script>
+    <script src="assets/js/seo-shared.js?v=8b90bbb2f1"></script>
+    <script src="assets/js/seo-pages.js?v=0ed0220589"></script>
     <!-- App code (split by feature; order matters) -->
-    <script src="assets/js/app/core.js?v=0dc1a923d9"></script>
-    <script src="assets/js/app/explore.js?v=505a9eab18"></script>
+    <script src="assets/js/app/core.js?v=85ab917e94"></script>
+    <script src="assets/js/app/explore.js?v=b0e67379e9"></script>
     <script src="assets/js/app/url-state.js?v=bcc2f11cd8"></script>
-    <script src="assets/js/app/tools.js?v=3ca57941c0"></script>
+    <script src="assets/js/app/tools.js?v=e189be4ecc"></script>
     <script src="assets/js/app/shortlist.js?v=3de93cd970"></script>
     <script src="assets/js/app/name-modal.js?v=291e794e69"></script>
 </body>

@@ -110,6 +110,46 @@ try {
         if (bad.length) throw new Error(bad.join(', '));
     }));
 
+    await test('Browse by rashi: 12 buttons filter the names and tap again to clear', () => page.evaluate(() => {
+        const btns = [...document.querySelectorAll('#rashi-strip .rashi-btn')];
+        if (btns.length !== 12) throw new Error(`${btns.length} rashi buttons`);
+        const all = document.querySelectorAll('#names-grid > *').length;
+        const bad = [];
+        for (const b of btns) {
+            const key = b.dataset.rashi, want = +(b.textContent.match(/(\d+) names/) || [])[1];
+            tapRashi(key);
+            const shown = pagedList.length;
+            if (document.getElementById('filter-rashi').value !== key) bad.push(key + ' not selected');
+            if (b.getAttribute('aria-pressed') !== 'true') bad.push(key + ' not highlighted');
+            if (shown !== want) bad.push(`${key}: ${shown} shown, button says ${want}`);
+            if (pagedList.some(n => getProfile(n).rashi !== key)) bad.push(key + ' shows other rashis');
+            tapRashi(key);
+            if (document.getElementById('filter-rashi').value !== 'all') bad.push(key + ' did not clear');
+        }
+        if (document.querySelectorAll('#names-grid > *').length !== all) bad.push('grid not restored');
+        if (bad.length) throw new Error(bad.slice(0, 6).join(' | '));
+        return '12 rashis';
+    }));
+
+    await test('AI tool: rashi and nakshatra dropdowns return real matching names', async () => {
+        await page.evaluate(() => { switchTab('ai-gen'); const r = document.getElementById('ai-rashi'); r.value = 'Simha'; syncAiNakshatra(); generateAiIndianNames(); });
+        await page.waitForTimeout(1100);
+        const r = await page.evaluate(() => ({
+            naks: [...document.getElementById('ai-nakshatra').options].map(o => o.value).filter(Boolean),
+            cards: [...document.querySelectorAll('#ai-results-grid h4')].map(h => h.textContent.trim()),
+            note: document.getElementById('ai-astro-note').textContent,
+        }));
+        const wrong = await page.evaluate((names) => names.filter(nm => { const n = indianBabyNames.find(x => x.name === nm); return !n || getProfile(n).rashi !== 'Simha'; }), r.cards);
+        await page.evaluate(() => { showAiMatchesInExplore(); });
+        const explore = await page.evaluate(() => ({ rashi: document.getElementById('filter-rashi').value, visible: !document.getElementById('tab-explore').classList.contains('hidden') }));
+        await page.evaluate(() => { resetFilters(); handleSearch(); document.getElementById('ai-rashi').value = ''; syncAiNakshatra(); });
+        expect(r.naks.join() === 'Magha,Purva Phalguni,Uttara Phalguni', 'nakshatras for Simha: ' + r.naks.join());
+        expect(r.cards.length === 4 && !wrong.length, 'cards: ' + r.cards.join(', '));
+        expect(/match Simha rashi/.test(r.note), 'note: ' + r.note);
+        expect(explore.rashi === 'Simha' && explore.visible, 'See all did not open Explore filtered');
+        return r.cards.join(', ');
+    });
+
     await test('Add-to-shortlist link from a name page adds the name', async () => {
         await page.evaluate(() => localStorage.removeItem('aarambh_favs'));
         await page.goto(BASE + '/#add=Aarna'); await page.reload();

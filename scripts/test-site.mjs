@@ -127,5 +127,14 @@ for (const dir of ['assets/js', 'assets/js/app']) for (const f of fs.readdirSync
 }
 check('every script parses', syntax);
 
+// Rashi index: hub page plus a page for each of the 12 rashis
+const rashiProblems = [];
+const hub = path.join(SITE, 'baby-names/rashi/index.html');
+if (!fs.existsSync(hub)) rashiProblems.push('missing /baby-names/rashi/');
+else if ((fs.readFileSync(hub, 'utf8').match(/<tr><th scope="row">/g) || []).length !== 12) rashiProblems.push('hub does not list 12 rashis');
+for (const slug of ['mesh', 'vrishabh', 'mithun', 'kark', 'simha', 'kanya', 'tula', 'vrishchik', 'dhanu', 'makar', 'kumbh', 'meen'])
+    if (!fs.existsSync(path.join(SITE, `baby-names/${slug}-rashi/index.html`))) rashiProblems.push(`missing /baby-names/${slug}-rashi/`);
+check('rashi index and all 12 rashi pages exist', rashiProblems, '13 pages');
+
 console.log(failures.length ? `\n${failures.length} check(s) failed.` : '\nAll site checks passed.');
 process.exitCode = failures.length ? 1 : 0;

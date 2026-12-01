@@ -154,3 +154,13 @@ a:hover { color: var(--terracotta); }
 .info-page .section-title { font-size: 1.35rem; margin: 2rem 0 .6rem; }
 .info-page ul.prose { padding-left: 1.25rem; }
 .info-page ul.prose li { margin: .35rem 0; }
+
+/* Rashi index: starting-letters chart */
+.rashi-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fff; border: 1px solid var(--line, #E7DCCB); border-radius: 14px; overflow: hidden; }
+.rashi-table th, .rashi-table td { text-align: left; padding: .65rem .8rem; border-bottom: 1px solid var(--line, #E7DCCB); vertical-align: top; }
+.rashi-table thead th { background: #F1F0FA; color: #362C72; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
+.rashi-table tbody th a { color: #A0401A; font-weight: 700; text-decoration: none; }
+.rashi-table tbody th a:hover { text-decoration: underline; }
+.rashi-table tbody tr:last-child th, .rashi-table tbody tr:last-child td { border-bottom: 0; }
+.chip.current { background: #C2501F; border-color: #C2501F; color: #fff; }
+.chip.current small { color: #fff; opacity: .85; }

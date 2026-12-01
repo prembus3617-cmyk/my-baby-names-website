@@ -28,7 +28,7 @@ vm.runInContext([
     readJs('names-data.js'), readJs('naming-engine.js'), readJs('seo-shared.js'),
     `globalThis.__api = { names: defaultIndianBabyNames, getProfile, rashiSyllables, buildEtymology, nakshatraInfo,
         NAKSHATRAS, RASHIS, RASHI_EN, NUMEROLOGY, RELIGIONS, REGIONS, STYLE_SLUGS, GENDER_SLUGS,
-        seoSlug, namePath, categoryPath, describeFilters, SITE_URL, SITE_NAME, SEO_MIN_NAMES };`
+        seoSlug, namePath, categoryPath, describeFilters, SITE_URL, SITE_NAME, SEO_MIN_NAMES, RASHI_FULL, RASHI_INDEX_PATH, rashiLabel };`
 ].join('\n;\n'), sandbox, { filename: 'shared-assets.js' });
 const A = sandbox.__api;
 
@@ -100,6 +100,7 @@ const styles = Object.keys(A.STYLE_SLUGS);
 
 GENDERS.forEach(g => push({ gender: g }));
 A.NAKSHATRAS.forEach(([n]) => push({ nakshatra: n }));
+A.RASHIS.forEach(r => push({ rashi: r.key }));
 GENDERS.forEach(g => {
     LETTERS.forEach(l => push({ gender: g, letter: l }));
     religions.forEach(r => push({ gender: g, religion: r }));
@@ -127,7 +128,8 @@ for (const f of combos) {
     const p = A.categoryPath(f);
     if (!p || byPath.has(p)) continue;
     const signature = list.map(n => n.id).join(',');
-    if (dims(f) > 1 && seenSets.has(signature)) continue;  // identical to a simpler page: skip duplicate
+    // identical to a simpler page: skip duplicate (except rashi/nakshatra pages, which answer their own searches)
+    if (dims(f) > 1 && !f.rashi && !f.nakshatra && seenSets.has(signature)) continue;
     seenSets.add(signature);
     const d = A.describeFilters(f, list.length, list.slice(0, 3).map(n => n.name));
     const page = { f, path: p, list, ...d };
@@ -182,6 +184,7 @@ ${ld.map(jsonLd).join('\n')}
   <nav class="top-nav" aria-label="Main">
     <a class="hide-sm" href="/baby-names/boy/">Boy names</a>
     <a class="hide-sm" href="/baby-names/girl/">Girl names</a>
+    <a class="hide-sm" href="/baby-names/rashi/">By rashi</a>
     <a class="hide-sm" href="/baby-names/">All lists</a>
     <a class="btn-app" href="/">Open app</a>
   </nav>
@@ -232,7 +235,7 @@ function directoryGroups(style) {
         ...styles.flatMap(v => [['Boy', 'boy'], ['Girl', 'girl']].map(([g, w]) => [{ gender: g, vibe: v }, `${A.STYLE_SLUGS[v].label} ${w} names`]))
     ]);
     const regional = collect(regions.flatMap(r => [['Boy', 'boy'], ['Girl', 'girl']].map(([g, w]) => [{ gender: g, region: r }, `${r} ${w} names`])));
-    const rashi = collect(A.RASHIS.flatMap(r => [['Boy', 'boy'], ['Girl', 'girl']].map(([g, w]) => [{ gender: g, rashi: r.key }, `${r.key} rashi ${w}`])));
+    const rashi = link(A.RASHI_INDEX_PATH, 'All 12 rashis: starting letters') + collect(A.RASHIS.map(r => [{ rashi: r.key }, `${A.rashiLabel(r.key)} rashi`]));
     const nak = collect(A.NAKSHATRAS.map(([n]) => [{ nakshatra: n }, `${n}`]));
     return { az, popular, regional, rashi, nak };
 }
@@ -304,11 +307,12 @@ function categoryPage(pg) {
         const base = pagePath({ ...f, letter: null });
         if (base && base !== genderPage) crumbs.push({ name: byPath.get(base).h1, path: base });
     }
+    if (f.rashi) crumbs.push({ name: 'By Rashi', path: A.RASHI_INDEX_PATH });
     crumbs.push({ name: dims(f) === 1 && f.gender ? `${f.gender} Names` : h1, path: pg.path });
     const bc = breadcrumbs(crumbs);
 
     const intro = [`Browse ${list.length} ${h1.replace(/^Indian /, 'Indian ')} chosen for meaning and heritage. Every name lists its meaning, origin, pronunciation, rashi, nakshatra and numerology, so you can shortlist with confidence.`];
-    if (f.rashi) intro.push(`In the traditional naming chart, ${f.rashi} rashi (${A.RASHI_EN[f.rashi]}) names begin with: ${A.rashiSyllables(f.rashi).join(', ')}.`);
+    if (f.rashi) intro.push(`In the traditional naming chart, ${A.rashiLabel(f.rashi)} rashi (${A.RASHI_EN[f.rashi]}) names begin with: ${A.rashiSyllables(f.rashi).join(', ')}.`);
     if (f.nakshatra) {
         const row = A.nakshatraInfo(f.nakshatra);
         const rashis = [...new Set(row[1].map(x => x[1]))].join(' / ');
@@ -360,6 +364,7 @@ ${bc.html}
   </div>
 </section>
 ${adSlot('page-top', 'leaderboard', 'horizontal')}
+${f.rashi && !f.letter ? rashiBlock(f.rashi, pg.path) : ''}
 ${letterLinks ? `<nav class="section" aria-label="Filter by first letter"><p class="label">Starting letter</p><div class="chips" style="margin-top:.5rem">${letterLinks}</div></nav>` : ''}
 <section class="section" aria-label="${esc(h1)}"><div class="grid">
 ${cards}
@@ -396,7 +401,8 @@ function namePage(n) {
 
     const more = [
         lPage && [lPage, `More ${n.gender.toLowerCase()} names starting with ${letter}`],
-        pagePath({ gender: n.gender, rashi: p.rashi }) && [pagePath({ gender: n.gender, rashi: p.rashi }), `${p.rashi} rashi ${n.gender.toLowerCase()} names`],
+        pagePath({ gender: n.gender, rashi: p.rashi }) && [pagePath({ gender: n.gender, rashi: p.rashi }), `${A.rashiLabel(p.rashi)} rashi ${n.gender.toLowerCase()} names`],
+        pagePath({ rashi: p.rashi }) && [pagePath({ rashi: p.rashi }), `All ${A.rashiLabel(p.rashi)} rashi names`],
         pagePath({ nakshatra: p.nakshatra }) && [pagePath({ nakshatra: p.nakshatra }), `${p.nakshatra} nakshatra names`],
         ...p.regions.filter(r => r !== 'Pan-Indian').map(r => pagePath({ gender: n.gender, region: r }) && [pagePath({ gender: n.gender, region: r }), `${r} ${n.gender.toLowerCase()} names`]),
         ...p.religions.filter(r => r !== 'Pan-Indian').map(r => pagePath({ gender: n.gender, religion: r }) && [pagePath({ gender: n.gender, religion: r }), `${r} ${n.gender.toLowerCase()} names`])
@@ -475,7 +481,80 @@ ${bc.html}
 <p class="lede">${esc(description)}</p>
 <div class="hero-actions"><a class="btn btn-primary" href="/">Open the name finder</a></div></section>
 ${adSlot('page-top', 'leaderboard', 'horizontal')}
+<section class="section panel panel-royal"><h2 class="section-title">Choosing by rashi?</h2><p class="prose">See all 12 rashis with their lucky starting syllables and nakshatras.</p><p><a class="btn btn-primary" href="${A.RASHI_INDEX_PATH}">Baby names by rashi</a></p></section>
 ${groups.filter(([, l]) => l.length).map(([t, l]) => `<section class="section"><h2 class="section-title">${esc(t)}</h2><div class="chips">${l.map(pg => `<a class="chip" href="${pg.path}">${esc(pg.h1)} <small>${pg.list.length}</small></a>`).join('')}</div></section>`).join('\n')}
+` + foot();
+}
+
+// ---------------------------------------------------------------- rashi index (/baby-names/rashi/)
+const RASHI_LORD = { Mesh: 'Mars (Mangal)', Vrishabh: 'Venus (Shukra)', Mithun: 'Mercury (Budh)', Kark: 'Moon (Chandra)', Simha: 'Sun (Surya)',
+    Kanya: 'Mercury (Budh)', Tula: 'Venus (Shukra)', Vrishchik: 'Mars (Mangal)', Dhanu: 'Jupiter (Guru)', Makar: 'Saturn (Shani)',
+    Kumbh: 'Saturn (Shani)', Meen: 'Jupiter (Guru)' };
+const nakshatrasOfRashi = key => A.NAKSHATRAS.filter(([, padas]) => padas.some(p => p[1] === key)).map(([n]) => n);
+const plainSyllables = key => A.rashiSyllables(key); // includes retroflex sounds (Ḍa, Ṭa…) as in the traditional chart
+
+function rashiBlock(key, currentPath) {
+    const full = A.rashiLabel(key);
+    const variants = [[{ rashi: key }, 'All names'], [{ gender: 'Boy', rashi: key }, 'Boy names'], [{ gender: 'Girl', rashi: key }, 'Girl names']]
+        .map(([f, l]) => { const p = pagePath(f); return p ? `<a class="chip${p === currentPath ? ' current' : ''}" href="${p}"${p === currentPath ? ' aria-current="page"' : ''}>${l} <small>${byPath.get(p).list.length}</small></a>` : ''; }).join('');
+    const naks = nakshatrasOfRashi(key).map(n => { const p = pagePath({ nakshatra: n }); return p ? `<a class="chip" href="${p}">${esc(n)}</a>` : `<span class="chip">${esc(n)}</span>`; }).join('');
+    return `<section class="section panel panel-royal" aria-labelledby="rashi-h">
+<h2 id="rashi-h" class="section-title">${esc(full)} rashi at a glance</h2>
+<p class="prose"><strong>Zodiac sign:</strong> ${esc(A.RASHI_EN[key])} · <strong>Ruling planet:</strong> ${esc(RASHI_LORD[key])}</p>
+<p class="label">Traditional starting syllables</p><div class="chips" style="margin:.4rem 0 1rem">${plainSyllables(key).map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div>
+<p class="label">Nakshatras in ${esc(A.RASHI_FULL[key] || key)}</p><div class="chips" style="margin:.4rem 0 1rem">${naks}</div>
+<div class="chips">${variants}<a class="chip" href="${A.RASHI_INDEX_PATH}">All 12 rashis →</a></div>
+</section>`;
+}
+
+function rashiHubPage() {
+    const path = A.RASHI_INDEX_PATH;
+    const title = `Baby Names by Rashi: All 12 Zodiac Signs with Starting Letters | ${BRAND}`;
+    const description = `Indian baby names for all 12 rashis, from Mesha (Aries) to Meena (Pisces), with each rashi's lucky starting syllables, nakshatras and ${names.length} names with meanings.`;
+    const bc = breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Baby Names', path: '/baby-names/' }, { name: 'By Rashi', path }]);
+    const count = f => { const p = pagePath(f); return p ? byPath.get(p).list.length : 0; };
+    const cards = A.RASHIS.map(r => {
+        const all = pagePath({ rashi: r.key });
+        const links = [[{ rashi: r.key }, 'All'], [{ gender: 'Boy', rashi: r.key }, 'Boy'], [{ gender: 'Girl', rashi: r.key }, 'Girl']]
+            .map(([f, l]) => { const p = pagePath(f); return p ? `<a class="chip" href="${p}">${l} <small>${count(f)}</small></a>` : ''; }).join('');
+        return `<article class="card" id="${A.seoSlug(r.key)}">
+<div class="tags"><span class="tag tag-origin" aria-hidden="true">${r.sym || ''}</span><span class="tag">${esc(r.en)}</span></div>
+<h2>${all ? `<a href="${all}">${esc(A.rashiLabel(r.key))} rashi</a>` : esc(A.rashiLabel(r.key)) + ' rashi'}</h2>
+<p class="pron">Ruled by ${esc(RASHI_LORD[r.key])}</p>
+<p class="meaning"><strong>Starts with:</strong> ${esc(plainSyllables(r.key).join(', '))}</p>
+<div class="meta"><span>${esc(nakshatrasOfRashi(r.key).join(' · '))}</span></div>
+<div class="chips" style="margin-top:.7rem">${links}</div>
+</article>`;
+    }).join('\n');
+    const table = `<table class="rashi-table"><thead><tr><th scope="col">Rashi</th><th scope="col">Sign</th><th scope="col">Names start with</th><th scope="col">Nakshatras</th></tr></thead><tbody>
+${A.RASHIS.map(r => { const p = pagePath({ rashi: r.key }); return `<tr><th scope="row">${p ? `<a href="${p}">${esc(A.rashiLabel(r.key))}</a>` : esc(A.rashiLabel(r.key))}</th><td>${esc(r.en)}</td><td>${esc(plainSyllables(r.key).join(', '))}</td><td>${esc(nakshatrasOfRashi(r.key).join(', '))}</td></tr>`; }).join('\n')}
+</tbody></table>`;
+    const qas = [
+        ['How do I find my baby\'s rashi?', 'A baby\'s rashi (moon sign) is the zodiac sign the Moon was in at the time of birth. It comes from the birth date, time and place, so ask your family priest or astrologer, or check the birth chart (kundli). The birth nakshatra tells you the rashi too: each nakshatra quarter (pada) belongs to one rashi.'],
+        ['How are rashi names chosen?', 'Each of the 27 nakshatras has four padas, and each pada has a starting syllable. The rashi of the birth nakshatra pada gives the lucky starting sounds for the name, for example Chu, Che, Cho, La, Li, Lu, Le, Lo and A for Mesha rashi.'],
+        ...['Mesh', 'Vrishabh', 'Simha', 'Kanya'].map(k => [`Which letters are lucky for ${A.RASHI_FULL[k]} rashi?`, `${A.rashiLabel(k)} rashi (${A.RASHI_EN[k]}) names traditionally start with ${plainSyllables(k).join(', ')}.`]),
+        ['Is the rashi of a name the same as my baby\'s rashi?', 'Not always. The rashi shown for a name comes from its first syllable. For a naming ceremony, families usually pick a name whose first syllable matches the baby\'s birth nakshatra pada. This is cultural guidance, not an astrological consultation.']
+    ];
+    const faq = faqBlock(qas);
+    const itemList = { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Baby names by rashi', numberOfItems: 12,
+        itemListElement: A.RASHIS.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: `${A.rashiLabel(r.key)} rashi baby names`, url: abs(pagePath({ rashi: r.key }) || path) })) };
+    return head({ title, description, canonical: abs(path), ld: [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Baby names by rashi', url: abs(path), description }, bc.ld, itemList, faq.ld] }) + `
+${bc.html}
+<section class="hero">
+  <span class="eyebrow">12 rashis · 27 nakshatras · ${names.length} names</span>
+  <h1>Baby names by rashi (moon sign)</h1>
+  <p class="lede">Many Indian families choose a name whose first syllable matches the baby's rashi and birth nakshatra. Pick your baby's rashi below to see its lucky starting syllables, its nakshatras and names with meanings for boys and girls.</p>
+  <div class="hero-actions"><a class="btn btn-primary" href="/?rashi=mesh">Filter by rashi in the app</a><a class="btn btn-ghost" href="#rashi-table">Starting letters chart</a></div>
+</section>
+${adSlot('page-top', 'leaderboard', 'horizontal')}
+<section class="section" aria-label="The 12 rashis"><div class="grid">
+${cards}
+</div></section>
+<section class="section" id="rashi-table" aria-labelledby="rt-h"><h2 id="rt-h" class="section-title">Rashi starting letters chart</h2>
+<p class="prose" style="font-size:.9rem">Syllables with a dot (Ḍa, Ṭa, Ṇa) are retroflex sounds, rarely spelled differently in English.</p>
+<div style="overflow-x:auto">${table}</div></section>
+${faq.html}
+${adSlot('page-bottom', 'rectangle', 'rectangle')}
 ` + foot();
 }
 
@@ -606,10 +685,11 @@ safeRemove('name');
 names.forEach(n => write(path.join(A.namePath(n), 'index.html'), namePage(n)));
 pages.forEach(pg => write(path.join(pg.path, 'index.html'), categoryPage(pg)));
 write('baby-names/index.html', hubPage());
+write('baby-names/rashi/index.html', rashiHubPage());
 INFO_PAGES.forEach(pg => write(path.join(pg.path, 'index.html'), infoPage(pg)));
 write('404.html', notFoundPage());
 
-const urls = ['/', '/baby-names/', ...pages.map(p => p.path), ...names.map(n => A.namePath(n)), ...INFO_PAGES.map(p => p.path)];
+const urls = ['/', '/baby-names/', A.RASHI_INDEX_PATH, ...pages.map(p => p.path), ...names.map(n => A.namePath(n)), ...INFO_PAGES.map(p => p.path)];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url><loc>${esc(abs(u))}</loc><lastmod>${LASTMOD}</lastmod></url>`).join('\n')}

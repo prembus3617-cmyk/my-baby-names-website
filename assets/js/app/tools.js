@@ -151,10 +151,27 @@ function saveCustomName() {
 }
 
 // AI CONTEXTUAL INDIAN BABY NAME GENERATOR
+// Rashi / Nakshatra dropdowns for the AI generator (nakshatras follow the chosen rashi)
+function initAiAstro() {
+    const r = document.getElementById('ai-rashi');
+    if (!r) return;
+    r.innerHTML = '<option value="">Any rashi</option>' + RASHIS.map(x => `<option value="${escapeHtml(x.key)}">${escapeHtml(rashiFull(x.key))} (${escapeHtml(x.en)})</option>`).join('');
+    syncAiNakshatra();
+}
+function syncAiNakshatra() {
+    const rashi = document.getElementById('ai-rashi').value;
+    const sel = document.getElementById('ai-nakshatra');
+    const prev = sel.value;
+    const list = rashi ? nakshatrasInRashi(rashi) : NAKSHATRAS.map(([n]) => n);
+    sel.innerHTML = '<option value="">Any nakshatra</option>' + list.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+    sel.value = list.includes(prev) ? prev : '';
+}
+
 function generateAiIndianNames() {
     const epics = document.getElementById('ai-epics').value || "Mahabharata & Upanishads";
     const elements = document.getElementById('ai-elements').value || "Ganges & Himalayas";
-    const nakshatra = document.getElementById('ai-nakshatra').value || "Rohini";
+    const rashi = document.getElementById('ai-rashi').value;
+    const nakshatra = document.getElementById('ai-nakshatra').value;
     const vibe = document.getElementById('ai-vibe').value;
 
     const btn = document.getElementById('ai-btn');
@@ -162,32 +179,65 @@ function generateAiIndianNames() {
 
     setTimeout(() => {
         btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i><span>Synthesize AI Indian Name Suggestions</span>`;
-        const aiSuggestions = [
-            { name: "Devansh", gender: "Boy", meaning: `Part of God, inspired by ${epics} and nakshatra ${nakshatra}`, vibe: vibe, origin: "Sanskrit" },
-            { name: "Svarnali", gender: "Girl", meaning: `Golden radiance reflecting ${elements}`, vibe: vibe, origin: "Bengali / Sanskrit" },
-            { name: "Siddhant", gender: "Boy", meaning: `Moral principle and ultimate truth rooted in ${epics}`, vibe: vibe, origin: "Sanskrit" },
-            { name: "Vanya", gender: "Girl", meaning: `Gracious gift of God, serene as ${elements}`, vibe: vibe, origin: "Sanskrit" }
-        ];
+        let aiSuggestions, note = '';
+        if (rashi || nakshatra) {
+            // Real names from the site that match the chosen rashi / nakshatra, best theme match and most popular first
+            const matches = indianBabyNames.filter(n => { const p = getProfile(n); return (!rashi || p.rashi === rashi) && (!nakshatra || p.nakshatra === nakshatra); })
+                .sort((a, b) => (b.vibe === vibe) - (a.vibe === vibe) || (a.rank || 999) - (b.rank || 999));
+            const boys = matches.filter(n => n.gender !== 'Girl'), girls = matches.filter(n => n.gender !== 'Boy');
+            const pick = [];
+            for (let i = 0; pick.length < 4 && (i < boys.length || i < girls.length); i++) {
+                if (boys[i] && !pick.includes(boys[i])) pick.push(boys[i]);
+                if (pick.length < 4 && girls[i] && !pick.includes(girls[i])) pick.push(girls[i]);
+            }
+            aiSuggestions = pick.map(n => { const p = getProfile(n); return { name: n.name, id: n.id, gender: n.gender, meaning: `${n.meaning} · ${rashiFull(p.rashi)} rashi, ${p.nakshatra}`, vibe: n.vibe || vibe, origin: n.origin }; });
+            const label = [rashi && `${rashiFull(rashi)} rashi`, nakshatra && `${nakshatra} nakshatra`].filter(Boolean).join(', ');
+            const syl = nakshatra ? (nakshatraInfo(nakshatra) || [, []])[1].map(x => x[0]) : rashiSyllables(rashi);
+            note = matches.length
+                ? `${matches.length} names on the site match ${label} (starting with ${syl.join(', ')}). <button type="button" class="font-bold text-orange-700 underline" onclick="showAiMatchesInExplore()">See all of them</button>`
+                : `No names on the site match ${label} yet. Traditional starting syllables: ${syl.join(', ')}.`;
+        } else {
+            aiSuggestions = [
+                { name: "Devansh", gender: "Boy", meaning: `Part of God, inspired by ${epics}`, vibe: vibe, origin: "Sanskrit" },
+                { name: "Svarnali", gender: "Girl", meaning: `Golden radiance reflecting ${elements}`, vibe: vibe, origin: "Bengali / Sanskrit" },
+                { name: "Siddhant", gender: "Boy", meaning: `Moral principle and ultimate truth rooted in ${epics}`, vibe: vibe, origin: "Sanskrit" },
+                { name: "Vanya", gender: "Girl", meaning: `Gracious gift of God, serene as ${elements}`, vibe: vibe, origin: "Sanskrit" }
+            ];
+        }
 
         const resultsArea = document.getElementById('ai-results-area');
         const resultsGrid = document.getElementById('ai-results-grid');
         resultsArea.classList.remove('hidden');
+        let noteEl = document.getElementById('ai-astro-note');
+        if (!noteEl) { noteEl = document.createElement('p'); noteEl.id = 'ai-astro-note'; noteEl.className = 'text-sm text-royal-900 bg-royal-50 border border-royal-100 rounded-xl px-4 py-3'; resultsGrid.parentNode.insertBefore(noteEl, resultsGrid); }
+        noteEl.innerHTML = note;
+        noteEl.classList.toggle('hidden', !note);
 
         resultsGrid.innerHTML = aiSuggestions.map(item => `
             <div class="p-5 rounded-2xl bg-stone-50 border border-stone-200 space-y-2 hover:border-amber-500 transition-all">
                 <div class="flex items-center justify-between">
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900">${escapeHtml(item.vibe)}</span>
-                    <button onclick="playAudioPronunciation(${jsArg(item.name)})" class="w-7 h-7 rounded-full bg-white text-orange-600 border border-orange-200 flex items-center justify-center text-xs" title="Listen Audio">
+                    <button onclick="playAudioPronunciation(${jsArg(item.name)})" class="w-7 h-7 rounded-full bg-white text-orange-600 border border-orange-200 flex items-center justify-center text-xs" aria-label="Hear ${escapeHtml(item.name)}">
                         <i class="fa-solid fa-volume-high"></i>
                     </button>
                 </div>
-                <h4 class="text-2xl font-bold font-heading text-stone-900">${escapeHtml(item.name)}</h4>
+                <h4 class="text-2xl font-bold font-heading text-stone-900">${item.id ? `<button type="button" class="hover:text-orange-700 text-left" onclick="openModal(${item.id})">${escapeHtml(item.name)}</button>` : escapeHtml(item.name)}</h4>
                 <p class="text-xs text-stone-600">${escapeHtml(item.meaning)}</p>
             </div>
         `).join('');
 
-        showToast("AI contextual Indian baby names generated successfully!");
+        showToast(aiSuggestions.length ? "AI contextual Indian baby names generated successfully!" : "No matching names yet for that rashi and nakshatra.");
     }, 800);
+}
+
+// "See all of them": open Explore filtered by the AI tool's rashi / nakshatra
+function showAiMatchesInExplore() {
+    resetFilters();
+    document.getElementById('filter-rashi').value = document.getElementById('ai-rashi').value || 'all';
+    syncNakshatraOptions();
+    document.getElementById('filter-nakshatra').value = document.getElementById('ai-nakshatra').value || 'all';
+    switchTab('explore');
+    handleSearch();
 }
 
 // DOMAIN & SOCIAL HANDLE IDEAS

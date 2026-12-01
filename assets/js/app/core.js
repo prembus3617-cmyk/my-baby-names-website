@@ -67,6 +67,8 @@ function populateCulturalFilters() {
 // Initialize App on Load
 window.addEventListener('DOMContentLoaded', () => {
     initAlphabetBar();
+    initRashiStrip();
+    initAiAstro();
     populateCulturalFilters();
     applyUrlState();   // applies ?gender=…&letter=… etc., then renders the grid
     updateFavBadge();

@@ -79,6 +79,31 @@ function renderAstroHint(rashiF, nakF, syl) {
     box.classList.remove('hidden');
 }
 
+// "Browse by rashi" row: 12 buttons that set the Rashi filter (tap the active one again to clear it)
+const rashiFull = key => (typeof RASHI_FULL !== 'undefined' && RASHI_FULL[key]) || key;
+function initRashiStrip() {
+    const strip = document.getElementById('rashi-strip');
+    if (!strip) return;
+    const counts = {};
+    indianBabyNames.forEach(n => { const r = getProfile(n).rashi; if (r) counts[r] = (counts[r] || 0) + 1; });
+    strip.innerHTML = RASHIS.map(r => `<button type="button" class="rashi-btn" data-rashi="${escapeHtml(r.key)}" aria-pressed="false" onclick="tapRashi(${jsArg(r.key)})"
+        title="${escapeHtml(rashiFull(r.key))} rashi (${escapeHtml(r.en)}): names starting with ${escapeHtml(rashiSyllables(r.key).join(', '))}">
+        <span class="rb-name"><span aria-hidden="true">${symFor(r.key)}</span> ${escapeHtml(rashiFull(r.key))}</span>
+        <span class="rb-sub">${escapeHtml(r.en)} · ${counts[r.key] || 0} names</span></button>`).join('');
+}
+function tapRashi(key) {
+    const sel = document.getElementById('filter-rashi');
+    sel.value = sel.value === key ? 'all' : key;
+    handleSearch();
+}
+function syncRashiStrip(rashi) {
+    document.querySelectorAll('#rashi-strip .rashi-btn').forEach(b => {
+        const on = b.dataset.rashi === rashi;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on);
+    });
+}
+
 function filterByAlphabet(letter) {
     currentAlphabet = letter;
     document.querySelectorAll('.alpha-btn').forEach(btn => {
@@ -405,6 +430,7 @@ function handleSearch() {
     syncNakshatraOptions();
     const nakNow = fv('filter-nakshatra');
     renderAstroHint(rashiF, nakNow, syl);
+    syncRashiStrip(rashiF);
     let filtered = indianBabyNames.filter(item => {
         if (sharedNames && !sharedNames.has(seoSlug(item.name))) return false;
         const p = getProfile(item);
