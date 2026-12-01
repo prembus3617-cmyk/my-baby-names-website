@@ -10,3 +10,6 @@ Thumbs.db
 
 # Downloadable project archives
 *.zip
+
+# Deploy output (built by Vercel with npm run build:deploy)
+dist/

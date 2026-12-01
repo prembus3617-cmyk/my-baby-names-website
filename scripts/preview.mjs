@@ -9,7 +9,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// SITE_DIR=dist serves the deploy output instead of the project folder
+const ROOT = process.env.SITE_DIR ? path.resolve(process.env.SITE_DIR) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT) || 5517;
 const TYPES = {
     '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -30,7 +31,13 @@ http.createServer((req, res) => {
     const file = path.join(ROOT, urlPath.endsWith('/') ? urlPath + 'index.html' : urlPath);
     if (!file.startsWith(ROOT + path.sep) || file.includes(`${path.sep}.claude${path.sep}`)) { res.writeHead(403); return res.end('Forbidden'); }
     fs.readFile(file, (err, data) => {
-        if (err) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('404: not found'); }
+        if (err) {
+            // Like Vercel: unknown URLs get the custom 404 page with a 404 status
+            return fs.readFile(path.join(ROOT, '404.html'), (e2, page) => {
+                res.writeHead(404, { 'Content-Type': e2 ? 'text/plain; charset=utf-8' : 'text/html; charset=utf-8' });
+                res.end(e2 ? '404: not found' : page);
+            });
+        }
         res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
         res.end(data);
     });

@@ -36,7 +36,7 @@ const SITE = (process.env.SITE_URL || A.SITE_URL).replace(/\/+$/, '');
 const BRAND = A.SITE_NAME;
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const GENDERS = ['Boy', 'Girl', 'Unisex'];
-const dataMtime = fs.statSync(path.join(ROOT, 'assets', 'js', 'names-data.js')).mtime;
+const dataMtime = fs.statSync(path.join(ROOT, 'data', 'names.json')).mtime;
 const LASTMOD = dataMtime.toISOString().slice(0, 10);
 const YEAR = new Date().getFullYear();
 // Shown on the Contact, Privacy and Disclaimer pages. Set your real inbox here (or CONTACT_EMAIL=... when building).
@@ -534,7 +534,7 @@ const INFO_PAGES = [
 <h2 class="section-title">Sharing</h2>
 <p class="prose">When you share a name or shortlist, the site creates a link or message and hands it to the app you choose, such as WhatsApp. What happens next is covered by that app's own privacy policy.</p>
 <h2 class="section-title">Third-party services</h2>
-<p class="prose">To load quickly and look right, pages use fonts, icons and styles from outside providers (Google Fonts, cdnjs and the Tailwind CSS CDN). The site is hosted on Vercel. Like any website, these services receive standard technical information such as your IP address and browser type when your browser requests files from them. Pronunciation uses your browser's built-in speech feature.</p>
+<p class="prose">To load quickly and look right, pages use fonts and icons from outside providers (Google Fonts and cdnjs). The site is hosted on Vercel. Like any website, these services receive standard technical information such as your IP address and browser type when your browser requests files from them. Pronunciation uses your browser's built-in speech feature.</p>
 <h2 class="section-title">Advertising and cookies</h2>
 <p class="prose">We may show ads to keep the site free. Ads are provided by third-party vendors, including Google. Google and its partners use cookies to serve ads based on your visits to this and other websites. You can opt out of personalised advertising at <a href="https://www.google.com/settings/ads" rel="nofollow noopener" target="_blank">Google Ads Settings</a>, and learn more at <a href="https://policies.google.com/technologies/ads" rel="nofollow noopener" target="_blank">How Google uses information from sites that use its services</a>. You can also block or delete cookies in your browser settings.</p>
 <h2 class="section-title">Children</h2>
@@ -646,7 +646,7 @@ fs.writeFileSync(indexPath, indexHtml.replace(re, (_, a, b) => `${a}\n    ${dire
     const htmlFiles = [];
     (function walk(dir) {
         for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-            if (['.git', 'node_modules', 'scripts', '.claude'].includes(e.name)) continue;
+            if (['.git', 'node_modules', 'scripts', '.claude', 'dist', 'data', 'tests'].includes(e.name)) continue;
             const p = path.join(dir, e.name);
             if (e.isDirectory()) walk(p); else if (e.name.endsWith('.html')) htmlFiles.push(p);
         }
@@ -654,7 +654,7 @@ fs.writeFileSync(indexPath, indexHtml.replace(re, (_, a, b) => `${a}\n    ${dire
     let stamped = 0;
     for (const file of htmlFiles) {
         const before = fs.readFileSync(file, 'utf8');
-        const after = before.replace(/((?:src|href)=")(\/?)(assets\/(?:js|css)\/[\w.-]+\.(?:js|css))(?:\?v=[\w]+)?"/g, (m, attr, slash, rel) => {
+        const after = before.replace(/((?:src|href)=")(\/?)(assets\/(?:js|css)\/[\w./-]+\.(?:js|css))(?:\?v=[\w]+)?"/g, (m, attr, slash, rel) => {
             const v = versionFor(rel);
             return v ? `${attr}${slash}${rel}?v=${v}"` : m;
         });

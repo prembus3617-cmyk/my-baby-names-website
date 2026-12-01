@@ -3,10 +3,22 @@
   "private": true,
   "description": "Aarambh Names (namesforindianbaby.com): Indian baby names with meaning, rashi, nakshatra and numerology.",
   "scripts": {
-    "build:seo": "node scripts/build-seo.mjs",
-    "preview": "node scripts/preview.mjs"
+    "build": "node scripts/names-data.mjs && node scripts/build-seo.mjs",
+    "build:css": "npx --yes tailwindcss@3.4.17 -c tailwind.config.js -i assets/css/tailwind.src.css -o assets/css/app.css --minify && npm run build",
+    "build:deploy": "npm run build && node scripts/test-site.mjs && node scripts/make-dist.mjs",
+    "check:data": "node scripts/names-data.mjs --check",
+    "import:names": "node scripts/import-names.mjs",
+    "test": "npm run build && node scripts/test-site.mjs && node scripts/test-browser.mjs",
+    "test:site": "node scripts/test-site.mjs",
+    "test:browser": "node scripts/test-browser.mjs",
+    "preview": "node scripts/preview.mjs",
+    "preview:dist": "SITE_DIR=dist node scripts/preview.mjs",
+    "build:seo": "node scripts/build-seo.mjs"
   },
   "engines": {
     "node": ">=18"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
   }
 }
