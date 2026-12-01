@@ -32,7 +32,7 @@ function currentCategoryFilters() {
 }
 function hasNonCategoryFilters() {
     return !!(selVal('filter-origin') || selVal('filter-numerology') || currentVibe === 'Newly Added' ||
-        (document.getElementById('filter-syllable')?.value || '').trim() ||
+        (document.getElementById('filter-syllable')?.value || '').trim() || getLengthFilter() ||
         document.getElementById('search-input').value.trim());
 }
 
@@ -92,6 +92,7 @@ function syncUrlFromState() {
     if (currentVibe === 'Newly Added') p.set('theme', 'trending');
     else if (currentVibe !== 'all' && STYLE_SLUGS[currentVibe]) p.set('theme', STYLE_SLUGS[currentVibe].slug);
     const syl = (document.getElementById('filter-syllable')?.value || '').trim(); if (syl) p.set('akshara', syl.toLowerCase());
+    const lenF = getLengthFilter(); if (lenF) p.set({ min: 'minlen', max: 'maxlen', exact: 'len' }[lenF.mode], lenF.n);
     if (document.getElementById('sort-by').value === 'alphabetical') p.set('sort', 'az');
     if (sharedNames) p.set('names', [...sharedNames].join(','));
     if (activeTab !== 'explore') p.set('tab', activeTab);
@@ -135,6 +136,11 @@ function applyUrlState() {
         document.querySelectorAll('.vibe-chip').forEach(b => b.classList.toggle('is-active', b.id === `vibe-${vibe}`));
     }
     if (p.get('akshara')) document.getElementById('filter-syllable').value = p.get('akshara').slice(0, 6);
+    const lenKey = ['len', 'minlen', 'maxlen'].find(k => /^\d{1,2}$/.test(p.get(k) || ''));
+    if (lenKey) {
+        document.getElementById('filter-length-mode').value = { len: 'exact', minlen: 'min', maxlen: 'max' }[lenKey];
+        document.getElementById('filter-length').value = p.get(lenKey);
+    }
     if (p.get('sort') === 'az') document.getElementById('sort-by').value = 'alphabetical';
     if (p.get('names')) {
         const wanted = p.get('names').split(',').map(s => seoSlug(s)).filter(Boolean).slice(0, 50);
@@ -210,6 +216,8 @@ function resetFilters() {
     });
     const sylInput = document.getElementById('filter-syllable'); if (sylInput) sylInput.value = '';
     sylFromHint = false;
+    const lenInput = document.getElementById('filter-length'); if (lenInput) lenInput.value = '';
+    const lenMode = document.getElementById('filter-length-mode'); if (lenMode) lenMode.value = 'min';
     document.getElementById('search-input').value = '';
     document.getElementById('filter-gender').value = 'all';
     quickFilterGender('all');

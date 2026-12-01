@@ -311,7 +311,7 @@
     </style>
     <link rel="stylesheet" href="assets/css/babies.css?v=5e637e41e6">
     <!-- Compiled Tailwind CSS (built once with npm run build:css; must stay after the inline <style> to keep the same cascade) -->
-    <link rel="stylesheet" href="assets/css/app.css?v=34af87e1ab">
+    <link rel="stylesheet" href="assets/css/app.css?v=85e87899b5">
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-100 selection:text-amber-900">
     <!-- Background theme: crawling babies (decorative) -->
@@ -534,6 +534,23 @@
                                 <button type="button" class="chip syl-chip !min-h-[34px] !px-3 !text-xs" data-syl="Pra" onclick="setSyllable('Pra')">Pra</button>
                                 <button type="button" class="chip syl-chip !min-h-[34px] !px-3 !text-xs" data-syl="Ha" onclick="setSyllable('Ha')">Ha</button>
                                 <button type="button" class="chip syl-chip !min-h-[34px] !px-3 !text-xs" data-syl="Di" onclick="setSyllable('Di')">Di</button>
+                            </div>
+                        </div>
+
+                        <!-- Name length -->
+                        <div class="space-y-2">
+                            <label for="filter-length" class="section-label block">Name length (letters)</label>
+                            <div class="grid grid-cols-[minmax(0,1fr)_6rem] gap-2">
+                                <select id="filter-length-mode" onchange="handleSearch()" class="field-select" aria-label="Name length rule">
+                                    <option value="min">At least</option>
+                                    <option value="max">At most</option>
+                                    <option value="exact">Exactly</option>
+                                </select>
+                                <div class="relative">
+                                    <input type="number" id="filter-length" oninput="handleSearch()" min="1" max="30" step="1" inputmode="numeric" placeholder="Any"
+                                        class="w-full min-h-[44px] pl-3.5 pr-9 rounded-[.9rem] bg-stone-50 border border-stone-200 text-sm font-semibold text-stone-900 placeholder-stone-400 focus:outline-none focus:border-orange-600 focus:ring-[3px] focus:ring-orange-100">
+                                    <button type="button" onclick="setNameLength('')" class="absolute right-0.5 top-1/2 -translate-y-1/2 w-9 h-9 grid place-items-center text-stone-400 hover:text-stone-700" aria-label="Clear name length"><i class="fa-solid fa-xmark text-sm"></i></button>
+                                </div>
                             </div>
                         </div>
 
@@ -1382,8 +1399,8 @@
     <script src="assets/js/seo-pages.js?v=0ed0220589"></script>
     <!-- App code (split by feature; order matters) -->
     <script src="assets/js/app/core.js?v=85ab917e94"></script>
-    <script src="assets/js/app/explore.js?v=b0e67379e9"></script>
-    <script src="assets/js/app/url-state.js?v=bcc2f11cd8"></script>
+    <script src="assets/js/app/explore.js?v=6eb417cf66"></script>
+    <script src="assets/js/app/url-state.js?v=20538b5db3"></script>
     <script src="assets/js/app/tools.js?v=e189be4ecc"></script>
     <script src="assets/js/app/shortlist.js?v=3de93cd970"></script>
     <script src="assets/js/app/name-modal.js?v=291e794e69"></script>

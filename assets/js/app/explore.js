@@ -395,6 +395,32 @@ function loadMoreNames() {
 }
 
 // Number of active filters shown on the mobile "Filters" button
+// Name length filter: counts the letters of the trimmed name; a missing or blank name never matches a length rule
+const NAME_LENGTH_MAX = 30;
+function nameLength(item) {
+    return (item && typeof item.name === 'string') ? Array.from(item.name.trim()).length : 0;
+}
+function getLengthFilter() {
+    const mode = document.getElementById('filter-length-mode')?.value || 'min';
+    const raw = (document.getElementById('filter-length')?.value || '').trim();
+    const n = Number(raw);
+    if (!raw || !Number.isInteger(n) || n < 1 || n > NAME_LENGTH_MAX) return null;
+    return { mode: ['min', 'max', 'exact'].includes(mode) ? mode : 'min', n };
+}
+function matchesNameLength(item, lenF) {
+    if (!lenF) return true;
+    const len = nameLength(item);
+    if (!len) return false;
+    if (lenF.mode === 'min') return len >= lenF.n;
+    if (lenF.mode === 'max') return len <= lenF.n;
+    return len === lenF.n;
+}
+function setNameLength(n, mode) {
+    if (mode) document.getElementById('filter-length-mode').value = mode;
+    document.getElementById('filter-length').value = n;
+    handleSearch();
+}
+
 function updateFilterCount() {
     const el = document.getElementById('filter-count');
     if (!el) return;
@@ -403,6 +429,7 @@ function updateFilterCount() {
                notAll('filter-rashi'), notAll('filter-nakshatra'), notAll('filter-numerology'),
                notAll('filter-religion'), notAll('filter-region'),
                !!(document.getElementById('filter-syllable')?.value || '').trim(),
+               !!getLengthFilter(),
                currentVibe !== 'all',
                currentAlphabet !== 'all'].filter(Boolean).length;
     el.innerText = n;
@@ -418,6 +445,7 @@ function handleSearch() {
     const fv = id => { const el = document.getElementById(id); return el ? el.value : 'all'; };
     const rashiF = fv('filter-rashi'), nakF = fv('filter-nakshatra'), numF = fv('filter-numerology');
     const relF = fv('filter-religion'), regF = fv('filter-region');
+    const lenF = getLengthFilter();
     if (sylFromHint && rashiF === 'all' && nakF === 'all') {
         const sylInput = document.getElementById('filter-syllable');
         if (sylInput) sylInput.value = '';
@@ -432,6 +460,7 @@ function handleSearch() {
     renderAstroHint(rashiF, nakNow, syl);
     syncRashiStrip(rashiF);
     let filtered = indianBabyNames.filter(item => {
+        if (!matchesNameLength(item, lenF)) return false;
         if (sharedNames && !sharedNames.has(seoSlug(item.name))) return false;
         const p = getProfile(item);
         if (rashiF !== 'all' && p.rashi !== rashiF) return false;

@@ -89,6 +89,8 @@ try {
             for (const o of [...$(id).options].filter((o) => o.value !== 'all')) t(`${id}=${o.value}`, () => { sel(id, o.value); sel(id, 'all'); });
         t('search', () => { inp('search-input', 'aar'); inp('search-input', ''); });
         t('typed syllable', () => { inp('filter-syllable', 'Ka'); inp('filter-syllable', ''); });
+        for (const m of ['min', 'max', 'exact']) t(`length ${m} 5 cleared`, () => { sel('filter-length-mode', m); inp('filter-length', '5'); inp('filter-length', ''); });
+        t('length via its clear button', () => { inp('filter-length', '4'); setNameLength(''); });
         for (const g of ['Boy', 'Girl', 'Unisex']) { t(`gender ${g}/All`, () => { click('#qg-' + g); click('#qg-all'); }); t(`gender ${g} twice`, () => { click('#qg-' + g); click('#qg-' + g); }); }
         for (const b of [...document.querySelectorAll('.vibe-chip')].filter((b) => b.id !== 'vibe-all')) { const s = `[id="${b.id}"]`; t(`${b.id}/All`, () => { click(s); click('#vibe-all'); }); t(`${b.id} twice`, () => { click(s); click(s); }); }
         for (const b of document.querySelectorAll('#alphabet-bar .alpha-btn:not(:disabled):not(#alpha-all)')) { t(`${b.id}/All`, () => { click('#' + b.id); click('#alpha-all'); }); t(`${b.id} twice`, () => { click('#' + b.id); click('#' + b.id); }); }
@@ -100,6 +102,45 @@ try {
         if (bad.length) throw new Error(bad.slice(0, 8).join(' | '));
         return `${n} paths`;
     }));
+
+    await test('name length filter: at least / at most / exactly, trimmed, blank names safe', () => page.evaluate(() => {
+        const $ = (id) => document.getElementById(id); const bad = [];
+        const len = (n) => n.name.trim().length;
+        const want = { min: (l, n) => l >= n, max: (l, n) => l <= n, exact: (l, n) => l === n };
+        for (const m of ['min', 'max', 'exact']) for (const n of [1, 3, 5, 7, 9, 30]) {
+            resetFilters(); setNameLength(String(n), m);
+            const expected = indianBabyNames.filter((x) => want[m](len(x), n)).length;
+            if (pagedList.length !== expected) bad.push(`${m} ${n}: ${pagedList.length} shown, expected ${expected}`);
+            if (pagedList.some((x) => !want[m](len(x), n))) bad.push(`${m} ${n}: wrong length shown`);
+        }
+        resetFilters(); setNameLength('5', 'exact');
+        if ($('filter-count').innerText !== '1') bad.push('filter badge shows ' + $('filter-count').innerText);
+        for (const junk of ['0', '-2', '2.5', '99', 'abc']) { $('filter-length').value = junk; handleSearch(); if (pagedList.length !== indianBabyNames.length) bad.push(`"${junk}" should be ignored`); }
+        // trimming and blank / missing names
+        if (!matchesNameLength({ name: '  Aarav  ' }, { mode: 'exact', n: 5 })) bad.push('spaces around a name are counted');
+        for (const x of [{ name: '   ' }, { name: '' }, {}, null, { name: 42 }]) if (matchesNameLength(x, { mode: 'max', n: 30 })) bad.push('blank/missing name matched: ' + JSON.stringify(x));
+        if (!matchesNameLength({}, null)) bad.push('no length rule should let every name through');
+        resetFilters();
+        if (bad.length) throw new Error(bad.slice(0, 6).join(' | '));
+        return '18 rules';
+    }));
+
+    await test('name length is kept in shareable links (?len= / ?minlen= / ?maxlen=)', async () => {
+        // fresh page: Chrome limits how often one page may update its address, and the tests above update it hundreds of times
+        await page.goto(BASE + '/?minlen=7&gender=girl');
+        await page.waitForFunction(() => document.querySelectorAll('#names-grid article').length > 0);
+        const r = await page.evaluate(() => {
+            const out = { mode: document.getElementById('filter-length-mode').value, value: document.getElementById('filter-length').value,
+                ok: pagedList.every((n) => n.name.trim().length >= 7 && n.gender === 'Girl'), shown: pagedList.length };
+            setNameLength('4', 'max'); out.max = location.search;
+            setNameLength('5', 'exact'); out.exact = location.search;
+            resetFilters(); out.cleared = location.search;
+            return out;
+        });
+        expect(r.mode === 'min' && r.value === '7' && r.ok && r.shown > 0, 'link ?minlen=7 not applied: ' + JSON.stringify(r));
+        expect(/maxlen=4/.test(r.max) && /(^|[?&])len=5/.test(r.exact) && !/len/.test(r.cleared), 'links: ' + [r.max, r.exact, r.cleared].join(' '));
+        return `${r.shown} girl names with 7+ letters`;
+    });
 
     await test('every tab and tool works', () => page.evaluate(() => {
         const $ = (id) => document.getElementById(id); const bad = [];
