@@ -501,10 +501,10 @@
                         <div class="space-y-2">
                             <p class="section-label">Gender</p>
                             <div class="flex gap-1 p-1 bg-stone-100 rounded-2xl" role="group" aria-label="Gender">
-                                <button type="button" onclick="quickFilterGender('all')" id="qg-all" class="seg-btn is-active" aria-pressed="true">All</button>
-                                <button type="button" onclick="quickFilterGender('Boy')" id="qg-Boy" class="seg-btn" aria-pressed="false"><i class="fa-solid fa-mars text-sky-600 text-xs"></i>Boy</button>
-                                <button type="button" onclick="quickFilterGender('Girl')" id="qg-Girl" class="seg-btn" aria-pressed="false"><i class="fa-solid fa-venus text-rose-600 text-xs"></i>Girl</button>
-                                <button type="button" onclick="quickFilterGender('Unisex')" id="qg-Unisex" class="seg-btn" aria-pressed="false">Unisex</button>
+                                <button type="button" onclick="tapGender('all')" id="qg-all" class="seg-btn is-active" aria-pressed="true">All</button>
+                                <button type="button" onclick="tapGender('Boy')" id="qg-Boy" class="seg-btn" aria-pressed="false"><i class="fa-solid fa-mars text-sky-600 text-xs"></i>Boy</button>
+                                <button type="button" onclick="tapGender('Girl')" id="qg-Girl" class="seg-btn" aria-pressed="false"><i class="fa-solid fa-venus text-rose-600 text-xs"></i>Girl</button>
+                                <button type="button" onclick="tapGender('Unisex')" id="qg-Unisex" class="seg-btn" aria-pressed="false">Unisex</button>
                             </div>
                             <!-- Underlying gender value read by handleSearch() -->
                             <select id="filter-gender" onchange="quickFilterGender(this.value)" class="hidden" aria-hidden="true" tabindex="-1">
@@ -536,7 +536,7 @@
                         <div class="space-y-2">
                             <label for="filter-syllable" class="section-label block">Starting syllable (Akshara)</label>
                             <div class="relative">
-                                <input type="text" id="filter-syllable" oninput="handleSearch()" placeholder="Type e.g. Aa, Ki, Sha, Vi" autocomplete="off" maxlength="6"
+                                <input type="text" id="filter-syllable" oninput="sylFromHint = false; handleSearch()" placeholder="Type e.g. Aa, Ki, Sha, Vi" autocomplete="off" maxlength="6"
                                     class="w-full min-h-[44px] pl-3.5 pr-10 rounded-[.9rem] bg-stone-50 border border-stone-200 text-sm font-semibold text-stone-900 placeholder-stone-400 focus:outline-none focus:border-orange-600 focus:ring-[3px] focus:ring-orange-100">
                                 <button type="button" onclick="setSyllable('')" class="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9 grid place-items-center text-stone-400 hover:text-stone-700" aria-label="Clear syllable"><i class="fa-solid fa-xmark text-sm"></i></button>
                             </div>
@@ -594,14 +594,14 @@
                         <div class="space-y-2">
                             <p class="section-label">Theme</p>
                             <div class="flex flex-wrap gap-2">
-                                <button type="button" onclick="filterByVibe('all')" id="vibe-all" class="vibe-chip chip is-active">All</button>
-                                <button type="button" onclick="filterByVibe('Newly Added')" id="vibe-Newly Added" class="vibe-chip chip chip-trending">🌟 Trending New</button>
-                                <button type="button" onclick="filterByVibe('Vedic & Spiritual')" id="vibe-Vedic & Spiritual" class="vibe-chip chip">🪔 Vedic &amp; Spiritual</button>
-                                <button type="button" onclick="filterByVibe('Modern & Sleek')" id="vibe-Modern & Sleek" class="vibe-chip chip">✨ Modern &amp; Sleek</button>
-                                <button type="button" onclick="filterByVibe('Nature & Elements')" id="vibe-Nature & Elements" class="vibe-chip chip">🌿 Nature &amp; Elements</button>
-                                <button type="button" onclick="filterByVibe('Royal & Classic')" id="vibe-Royal & Classic" class="vibe-chip chip">👑 Royal &amp; Classic</button>
-                                <button type="button" onclick="filterByVibe('Traditional & Classic')" id="vibe-Traditional & Classic" class="vibe-chip chip">📜 Traditional &amp; Classic</button>
-                                <button type="button" onclick="filterByVibe('Melodic & Short')" id="vibe-Melodic & Short" class="vibe-chip chip">🎶 Melodic &amp; Short</button>
+                                <button type="button" onclick="tapVibe('all')" id="vibe-all" class="vibe-chip chip is-active">All</button>
+                                <button type="button" onclick="tapVibe('Newly Added')" id="vibe-Newly Added" class="vibe-chip chip chip-trending">🌟 Trending New</button>
+                                <button type="button" onclick="tapVibe('Vedic & Spiritual')" id="vibe-Vedic & Spiritual" class="vibe-chip chip">🪔 Vedic &amp; Spiritual</button>
+                                <button type="button" onclick="tapVibe('Modern & Sleek')" id="vibe-Modern & Sleek" class="vibe-chip chip">✨ Modern &amp; Sleek</button>
+                                <button type="button" onclick="tapVibe('Nature & Elements')" id="vibe-Nature & Elements" class="vibe-chip chip">🌿 Nature &amp; Elements</button>
+                                <button type="button" onclick="tapVibe('Royal & Classic')" id="vibe-Royal & Classic" class="vibe-chip chip">👑 Royal &amp; Classic</button>
+                                <button type="button" onclick="tapVibe('Traditional & Classic')" id="vibe-Traditional & Classic" class="vibe-chip chip">📜 Traditional &amp; Classic</button>
+                                <button type="button" onclick="tapVibe('Melodic & Short')" id="vibe-Melodic & Short" class="vibe-chip chip">🎶 Melodic &amp; Short</button>
                             </div>
                         </div>
 
@@ -1473,8 +1473,8 @@
         function initAlphabetBar() {
             const bar = document.getElementById('alphabet-bar');
             const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-            bar.innerHTML = `<button type="button" onclick="filterByAlphabet('all')" id="alpha-all" class="alpha-btn alpha-all is-active" aria-pressed="true">All</button>` +
-                alphabet.map(letter => `<button type="button" onclick="filterByAlphabet('${letter}')" id="alpha-${letter}" class="alpha-btn" aria-pressed="false">${letter}</button>`).join('');
+            bar.innerHTML = `<button type="button" onclick="tapLetter('all')" id="alpha-all" class="alpha-btn alpha-all is-active" aria-pressed="true">All</button>` +
+                alphabet.map(letter => `<button type="button" onclick="tapLetter('${letter}')" id="alpha-${letter}" class="alpha-btn" aria-pressed="false">${letter}</button>`).join('');
         }
 
         // Disable A–Z letters and syllable chips that would show zero names (re-checked on every search,
@@ -1525,7 +1525,7 @@
                 : `<span class="text-base leading-none">${symFor(rashiF)}</span> <strong>${escapeHtml(rashiF)}</strong> rashi · ${escapeHtml(RASHI_EN[rashiF] || '')}`;
             box.innerHTML = `<p class="text-sm text-royal-900 mb-2">${label}: names traditionally start with</p><div class="flex flex-wrap gap-1.5">` +
                 sylls.map(s => s.key
-                    ? `<button type="button" onclick="setSyllable('${s.key.charAt(0).toUpperCase() + s.key.slice(1)}')" class="astro-syl${syl === s.key ? ' is-active' : ''}" aria-pressed="${syl === s.key}">${escapeHtml(s.display)}</button>`
+                    ? `<button type="button" onclick="setSyllable('${s.key.charAt(0).toUpperCase() + s.key.slice(1)}', true)" class="astro-syl${syl === s.key ? ' is-active' : ''}" aria-pressed="${syl === s.key}">${escapeHtml(s.display)}</button>`
                     : `<span class="astro-syl is-static" title="Retroflex sound, rarely spelled differently in English">${escapeHtml(s.display)}</span>`).join('') +
                 `</div><p class="mt-2 text-[11px] text-stone-500">Tap a syllable to see names that start with it.</p>`;
             box.classList.remove('hidden');
@@ -1811,6 +1811,11 @@
             const fv = id => { const el = document.getElementById(id); return el ? el.value : 'all'; };
             const rashiF = fv('filter-rashi'), nakF = fv('filter-nakshatra'), numF = fv('filter-numerology');
             const relF = fv('filter-religion'), regF = fv('filter-region');
+            if (sylFromHint && rashiF === 'all' && nakF === 'all') {
+                const sylInput = document.getElementById('filter-syllable');
+                if (sylInput) sylInput.value = '';
+                sylFromHint = false;
+            }
             const syl = (document.getElementById('filter-syllable')?.value || '').trim().toLowerCase();
             document.querySelectorAll('.syl-chip').forEach(c => c.classList.toggle('is-active', c.dataset.syl.toLowerCase() === syl));
 
@@ -2013,10 +2018,18 @@
             handleSearch();
         }
 
-        // Starting-syllable chips: tap to set, tap again to clear
-        function setSyllable(syl) {
+        // Tapping an active theme, letter or gender button again removes that filter
+        function tapVibe(v) { filterByVibe(v !== 'all' && currentVibe === v ? 'all' : v); }
+        function tapLetter(l) { filterByAlphabet(l !== 'all' && currentAlphabet === l ? 'all' : l); }
+        function tapGender(g) { quickFilterGender(g !== 'all' && document.getElementById('filter-gender').value === g ? 'all' : g); }
+
+        // Starting-syllable chips: tap to set, tap again to clear.
+        // A syllable picked from the rashi/nakshatra strip is cleared again when that rashi/nakshatra is removed.
+        let sylFromHint = false;
+        function setSyllable(syl, fromHint) {
             const input = document.getElementById('filter-syllable');
             input.value = (input.value.trim().toLowerCase() === syl.toLowerCase()) ? '' : syl;
+            sylFromHint = !!fromHint && input.value !== '';
             handleSearch();
         }
 
@@ -2055,6 +2068,7 @@
                 const el = document.getElementById(id); if (el) el.value = 'all';
             });
             const sylInput = document.getElementById('filter-syllable'); if (sylInput) sylInput.value = '';
+            sylFromHint = false;
             document.getElementById('search-input').value = '';
             document.getElementById('filter-gender').value = 'all';
             quickFilterGender('all');
