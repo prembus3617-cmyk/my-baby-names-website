@@ -42,7 +42,7 @@ const YEAR = new Date().getFullYear();
 // Shown on the Contact, Privacy and Disclaimer pages. Set your real inbox here (or CONTACT_EMAIL=... when building).
 const CONTACT_EMAIL = process.env.CONTACT_EMAIL || 'hello@namesforindianbaby.com';
 
-const names = [...A.names].sort((a, b) => (a.rank || 50) - (b.rank || 50) || a.name.localeCompare(b.name));
+const names = [...A.names].sort((a, b) => (a.rank || 1e9) - (b.rank || 1e9) || a.name.localeCompare(b.name));
 const profile = new Map(names.map(n => [n.id, A.getProfile(n)]));
 const P = n => profile.get(n.id);
 
@@ -429,7 +429,7 @@ ${bc.html}
     <div class="fact"><div class="label">Rashi</div><div class="v">${esc(p.rashi ? `${p.rashi} · ${p.rashiEn}` : '–')}</div></div>
     <div class="fact"><div class="label">Nakshatra</div><div class="v">${esc(p.nakshatra || '–')}</div></div>
     <div class="fact"><div class="label">Numerology</div><div class="v">${esc(p.numerology || '–')}</div></div>
-    <div class="fact"><div class="label">Popularity</div><div class="v">#${esc(n.rank || 25)} trending</div></div>
+    <div class="fact"><div class="label">Popularity</div><div class="v">${n.rank ? `#${esc(n.rank)} trending` : 'Not ranked yet'}</div></div>
   </div>
   <div class="hero-actions">
     <button class="btn btn-ghost" type="button" onclick="aarambhSpeak(${esc(JSON.stringify(n.name))})">🔊 Listen</button>

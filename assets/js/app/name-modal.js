@@ -20,7 +20,7 @@ function openModal(id) {
     document.getElementById('modal-name').innerText = item.name;
     document.getElementById('modal-pronunciation').querySelector('span').innerText = item.pronunciation || '/' + item.name.toLowerCase() + '/';
     document.getElementById('modal-meaning').innerText = item.meaning;
-    document.getElementById('modal-rank').innerText = `#${item.rank || 25} trending`;
+    document.getElementById('modal-rank').innerText = item.rank ? `#${item.rank} trending` : 'Not ranked yet';
     document.getElementById('modal-vibe').innerText = `✨ ${item.vibe || 'Modern & Sleek'}`;
     document.getElementById('modal-name-logo').innerHTML = getNameLogo(item);
 
@@ -101,13 +101,13 @@ function renderModalProfile(item) {
     const otherGender = item.gender === 'Boy' ? ['Girl', 'Unisex'] : item.gender === 'Girl' ? ['Boy', 'Unisex'] : ['Boy', 'Girl'];
     const siblings = indianBabyNames
         .filter(n => n.id !== item.id && otherGender.includes(n.gender) && (n.vibe === item.vibe || String(n.origin).startsWith(root)))
-        .sort((a, b) => ((b.vibe === item.vibe) - (a.vibe === item.vibe)) || ((a.rank || 50) - (b.rank || 50)))
+        .sort((a, b) => ((b.vibe === item.vibe) - (a.vibe === item.vibe)) || ((a.rank || 1e9) - (b.rank || 1e9)))
         .slice(0, 5);
     document.getElementById('modal-siblings').innerHTML = siblings.length ? siblings.map(nameChipHtml).join('') : '<p class="text-xs text-stone-500">No sibling ideas yet.</p>';
 
     const sameStar = p.nakshatra ? indianBabyNames
         .filter(n => n.id !== item.id && getProfile(n).nakshatra === p.nakshatra)
-        .sort((a, b) => (a.rank || 50) - (b.rank || 50)).slice(0, 6) : [];
+        .sort((a, b) => (a.rank || 1e9) - (b.rank || 1e9)).slice(0, 6) : [];
     document.getElementById('modal-same-star').innerHTML = sameStar.length ? sameStar.map(nameChipHtml).join('') : '<p class="text-xs text-stone-500">No other names in this nakshatra yet.</p>';
 }
 

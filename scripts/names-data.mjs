@@ -80,7 +80,7 @@ export function validateNames(names) {
                 else if (n.gender !== 'Unisex' && t.gender !== 'Unisex' && t.gender !== n.gender) err(`similar name "${s}" is a ${t.gender.toLowerCase()} name`);
             }
         }
-        for (const k of ['pronunciation', 'vibe', 'rank', 'similar', 'symbol']) if (n[k] === undefined) warn(`no ${k}`);
+        for (const k of ['pronunciation', 'vibe', 'similar', 'symbol']) if (n[k] === undefined) warn(`no ${k}`);
         for (const [k, v] of [['id', n.id], ['name', String(n.name || '').toLowerCase()], ['slug', slugOf(n.name || '')], ['rank', n.rank]]) {
             if (v === undefined || v === '') continue;
             if (seen[k].has(v)) err(`same ${k} as ${seen[k].get(v)}`);

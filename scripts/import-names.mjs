@@ -12,7 +12,7 @@
  * - similar / religions / regions: several values separated by ; (e.g. "Rudra; Advait")
  * - symbol, rashi, nakshatra: leave empty to have them chosen automatically from the name and its meaning
  *
- * New names get the next free ids and are ranked after the existing names. Rows whose name already exists are
+ * New names get the next free ids and no popularity rank (the site shows "Not ranked yet" until you add one). Rows whose name already exists are
  * skipped (reported), never overwritten. Nothing is written if any row has an error. Then run: npm run build
  */
 import fs from 'node:fs';
@@ -53,7 +53,6 @@ for (const need of ['name', 'gender', 'origin', 'meaning']) if (!header.includes
 const names = readNames();
 const existing = new Set(names.map((n) => n.name.toLowerCase()));
 let nextId = Math.max(0, ...names.map((n) => n.id)) + 1;
-let nextRank = Math.max(0, ...names.map((n) => n.rank || 0)) + 1;
 const added = [], skipped = [];
 
 for (const r of rows.slice(1)) {
@@ -64,7 +63,6 @@ for (const r of rows.slice(1)) {
     existing.add(name.toLowerCase());
     const rec = { id: nextId++, name, gender: cap(v.gender), origin: v.origin, meaning: v.meaning };
     if (v.theme) rec.vibe = v.theme;
-    rec.rank = nextRank++;
     if (v.pronunciation) rec.pronunciation = v.pronunciation.startsWith('/') ? v.pronunciation.toLowerCase() : `/${v.pronunciation.toLowerCase()}/`;
     if (v.similar) rec.similar = list(v.similar).map(cap);
     rec.newlyAdded = false;

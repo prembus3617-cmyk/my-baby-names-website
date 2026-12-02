@@ -235,7 +235,7 @@ function nameCardHtml(item) {
                         <span class="monogram" title="Family monogram: father · first name${globalMiddleInit ? ' · middle name' : ''}">${monogramParts(firstLetter).map(escapeHtml).join('<span class="text-amber-500">·</span>')}</span>
                         <span class="text-stone-500 font-medium truncate">${escapeHtml(item.vibe || 'Modern & Sleek')}</span>
                     </span>
-                    <span class="text-stone-500 font-semibold shrink-0">#${item.rank || 25}</span>
+                    ${item.rank ? `<span class="text-stone-500 font-semibold shrink-0" title="Popularity rank">#${item.rank}</span>` : ''}
                 </div>
             </div>
         </article>`;
@@ -488,7 +488,7 @@ function handleSearch() {
         return matchQuery && matchGender && matchOrigin && matchVibe && matchAlphabet;
     });
 
-    if (sortBy === 'popularity') filtered.sort((a, b) => (a.rank || 50) - (b.rank || 50));
+    if (sortBy === 'popularity') filtered.sort((a, b) => (a.rank || 1e9) - (b.rank || 1e9));
     else if (sortBy === 'alphabetical') filtered.sort((a, b) => a.name.localeCompare(b.name));
 
     renderNames(filtered);

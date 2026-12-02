@@ -28,7 +28,7 @@ function initSwiperCard() {
             <p class="text-stone-600 text-base max-w-sm mx-auto font-medium">${escapeHtml(item.meaning)}</p>
         </div>
         <div class="text-center pt-4 border-t border-stone-100 text-xs text-stone-400">
-            Trending rank #${item.rank || 25}
+            ${item.rank ? `Trending rank #${item.rank}` : ''}
         </div>
     `;
 }
@@ -183,7 +183,7 @@ function generateAiIndianNames() {
         if (rashi || nakshatra) {
             // Real names from the site that match the chosen rashi / nakshatra, best theme match and most popular first
             const matches = indianBabyNames.filter(n => { const p = getProfile(n); return (!rashi || p.rashi === rashi) && (!nakshatra || p.nakshatra === nakshatra); })
-                .sort((a, b) => (b.vibe === vibe) - (a.vibe === vibe) || (a.rank || 999) - (b.rank || 999));
+                .sort((a, b) => (b.vibe === vibe) - (a.vibe === vibe) || (a.rank || 1e9) - (b.rank || 1e9));
             const boys = matches.filter(n => n.gender !== 'Girl'), girls = matches.filter(n => n.gender !== 'Boy');
             const pick = [];
             for (let i = 0; pick.length < 4 && (i < boys.length || i < girls.length); i++) {
